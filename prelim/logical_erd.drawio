@@ -1,0 +1,275 @@
+<mxfile host="app.diagrams.net" modified="2026-09-15T12:00:00.000Z" agent="draw.io" version="24.7.0">
+  <diagram id="toolshare-logical" name="Logical ERD">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="900" background="#121212" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- storage_location -->
+        <mxCell id="t_loc" value="storage_location" style="shape=table;startSize=30;container=1;collapsible=0;childLayout=tableLayout;fixedRows=1;rowLines=0;fontStyle=1;align=center;resizeLast=1;fillColor=#263547;strokeColor=#5C7080;fontColor=#F0F4F8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="240" height="94" as="geometry" />
+        </mxCell>
+        <mxCell id="t_loc_1" value="" style="shape=tableRow;horizontal=0;fillColor=#181B20;strokeColor=#5C7080;bottom=1;" vertex="1" parent="t_loc">
+          <mxGeometry y="30" width="240" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t_loc_1k" value="PK" style="shape=partialRectangle;connectable=0;fillColor=none;fontStyle=1;fontColor=#F0F4F8;" vertex="1" parent="t_loc_1">
+          <mxGeometry width="55" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t_loc_1v" value="location_code" style="shape=partialRectangle;connectable=0;fillColor=none;align=left;spacingLeft=8;fontStyle=5;fontColor=#F0F4F8;" vertex="1" parent="t_loc_1">
+          <mxGeometry x="55" width="185" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t_loc_2" value="" style="shape=tableRow;horizontal=0;fillColor=#181B20;strokeColor=#5C7080;" vertex="1" parent="t_loc">
+          <mxGeometry y="62" width="240" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t_loc_2k" value="" style="shape=partialRectangle;connectable=0;fillColor=none;" vertex="1" parent="t_loc_2">
+          <mxGeometry width="55" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t_loc_2v" value="description" style="shape=partialRectangle;connectable=0;fillColor=none;align=left;spacingLeft=8;fontColor=#D9E2EC;" vertex="1" parent="t_loc_2">
+          <mxGeometry x="55" width="185" height="32" as="geometry" />
+        </mxCell>
+
+        <!-- tool -->
+        <mxCell id="t_tool" value="tool" style="shape=table;startSize=30;container=1;collapsible=0;childLayout=tableLayout;fixedRows=1;rowLines=0;fontStyle=1;align=center;resizeLast=1;fillColor=#263547;strokeColor=#5C7080;fontColor=#F0F4F8;" vertex="1" parent="1">
+          <mxGeometry x="430" y="40" width="250" height="190" as="geometry" />
+        </mxCell>
+        <mxCell id="t_tool_1" value="" style="shape=tableRow;horizontal=0;fillColor=#181B20;strokeColor=#5C7080;bottom=1;" vertex="1" parent="t_tool">
+          <mxGeometry y="30" width="250" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t_tool_1k" value="PK" style="shape=partialRectangle;connectable=0;fillColor=none;fontStyle=1;fontColor=#F0F4F8;" vertex="1" parent="t_tool_1">
+          <mxGeometry width="55" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t_tool_1v" value="tool_id" style="shape=partialRectangle;connectable=0;fillColor=none;align=left;spacingLeft=8;fontStyle=5;fontColor=#F0F4F8;" vertex="1" parent="t_tool_1">
+          <mxGeometry x="55" width="195" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t_tool_2" value="" style="shape=tableRow;horizontal=0;fillColor=#181B20;strokeColor=#5C7080;" vertex="1" parent="t_tool">
+          <mxGeometry y="62" width="250" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t_tool_2k" value="" style="shape=partialRectangle;connectable=0;fillColor=none;" vertex="1" parent="t_tool_2">
+          <mxGeometry width="55" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t_tool_2v" value="tool_name" style="shape=partialRectangle;connectable=0;fillColor=none;align=left;spacingLeft=8;fontColor=#D9E2EC;" vertex="1" parent="t_tool_2">
+          <mxGeometry x="55" width="195" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t_tool_3" value="" style="shape=tableRow;horizontal=0;fillColor=#181B20;strokeColor=#5C7080;" vertex="1" parent="t_tool">
+          <mxGeometry y="94" width="250" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t_tool_3k" value="" style="shape=partialRectangle;connectable=0;fillColor=none;" vertex="1" parent="t_tool_3">
+          <mxGeometry width="55" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t_tool_3v" value="category" style="shape=partialRectangle;connectable=0;fillColor=none;align=left;spacingLeft=8;fontColor=#D9E2EC;" vertex="1" parent="t_tool_3">
+          <mxGeometry x="55" width="195" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t_tool_4" value="" style="shape=tableRow;horizontal=0;fillColor=#181B20;strokeColor=#5C7080;" vertex="1" parent="t_tool">
+          <mxGeometry y="126" width="250" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t_tool_4k" value="" style="shape=partialRectangle;connectable=0;fillColor=none;" vertex="1" parent="t_tool_4">
+          <mxGeometry width="55" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t_tool_4v" value="purchase_date" style="shape=partialRectangle;connectable=0;fillColor=none;align=left;spacingLeft=8;fontColor=#D9E2EC;" vertex="1" parent="t_tool_4">
+          <mxGeometry x="55" width="195" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t_tool_5" value="" style="shape=tableRow;horizontal=0;fillColor=#181B20;strokeColor=#5C7080;" vertex="1" parent="t_tool">
+          <mxGeometry y="158" width="250" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t_tool_5k" value="FK" style="shape=partialRectangle;connectable=0;fillColor=none;fontStyle=1;fontColor=#F0F4F8;" vertex="1" parent="t_tool_5">
+          <mxGeometry width="55" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t_tool_5v" value="location_code" style="shape=partialRectangle;connectable=0;fillColor=none;align=left;spacingLeft=8;fontColor=#D9E2EC;" vertex="1" parent="t_tool_5">
+          <mxGeometry x="55" width="195" height="32" as="geometry" />
+        </mxCell>
+
+        <!-- tool_requirement -->
+        <mxCell id="t_req" value="tool_requirement" style="shape=table;startSize=30;container=1;collapsible=0;childLayout=tableLayout;fixedRows=1;rowLines=0;fontStyle=1;align=center;resizeLast=1;fillColor=#263547;strokeColor=#5C7080;fontColor=#F0F4F8;" vertex="1" parent="1">
+          <mxGeometry x="860" y="40" width="240" height="94" as="geometry" />
+        </mxCell>
+        <mxCell id="t_req_1" value="" style="shape=tableRow;horizontal=0;fillColor=#181B20;strokeColor=#5C7080;" vertex="1" parent="t_req">
+          <mxGeometry y="30" width="240" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t_req_1k" value="PK,FK" style="shape=partialRectangle;connectable=0;fillColor=none;fontStyle=1;fontColor=#F0F4F8;" vertex="1" parent="t_req_1">
+          <mxGeometry width="55" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t_req_1v" value="tool_id" style="shape=partialRectangle;connectable=0;fillColor=none;align=left;spacingLeft=8;fontStyle=5;fontColor=#F0F4F8;" vertex="1" parent="t_req_1">
+          <mxGeometry x="55" width="185" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t_req_2" value="" style="shape=tableRow;horizontal=0;fillColor=#181B20;strokeColor=#5C7080;" vertex="1" parent="t_req">
+          <mxGeometry y="62" width="240" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t_req_2k" value="PK,FK" style="shape=partialRectangle;connectable=0;fillColor=none;fontStyle=1;fontColor=#F0F4F8;" vertex="1" parent="t_req_2">
+          <mxGeometry width="55" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t_req_2v" value="cert_id" style="shape=partialRectangle;connectable=0;fillColor=none;align=left;spacingLeft=8;fontStyle=5;fontColor=#F0F4F8;" vertex="1" parent="t_req_2">
+          <mxGeometry x="55" width="185" height="32" as="geometry" />
+        </mxCell>
+
+        <!-- borrowing -->
+        <mxCell id="t_bor" value="borrowing" style="shape=table;startSize=30;container=1;collapsible=0;childLayout=tableLayout;fixedRows=1;rowLines=0;fontStyle=1;align=center;resizeLast=1;fillColor=#263547;strokeColor=#5C7080;fontColor=#F0F4F8;" vertex="1" parent="1">
+          <mxGeometry x="430" y="340" width="250" height="190" as="geometry" />
+        </mxCell>
+        <mxCell id="t_bor_1" value="" style="shape=tableRow;horizontal=0;fillColor=#181B20;strokeColor=#5C7080;bottom=1;" vertex="1" parent="t_bor">
+          <mxGeometry y="30" width="250" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t_bor_1k" value="PK" style="shape=partialRectangle;connectable=0;fillColor=none;fontStyle=1;fontColor=#F0F4F8;" vertex="1" parent="t_bor_1">
+          <mxGeometry width="55" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t_bor_1v" value="borrow_id" style="shape=partialRectangle;connectable=0;fillColor=none;align=left;spacingLeft=8;fontStyle=5;fontColor=#F0F4F8;" vertex="1" parent="t_bor_1">
+          <mxGeometry x="55" width="195" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t_bor_2" value="" style="shape=tableRow;horizontal=0;fillColor=#181B20;strokeColor=#5C7080;" vertex="1" parent="t_bor">
+          <mxGeometry y="62" width="250" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t_bor_2k" value="FK" style="shape=partialRectangle;connectable=0;fillColor=none;fontStyle=1;fontColor=#F0F4F8;" vertex="1" parent="t_bor_2">
+          <mxGeometry width="55" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t_bor_2v" value="member_id" style="shape=partialRectangle;connectable=0;fillColor=none;align=left;spacingLeft=8;fontColor=#D9E2EC;" vertex="1" parent="t_bor_2">
+          <mxGeometry x="55" width="195" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t_bor_3" value="" style="shape=tableRow;horizontal=0;fillColor=#181B20;strokeColor=#5C7080;" vertex="1" parent="t_bor">
+          <mxGeometry y="94" width="250" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t_bor_3k" value="FK" style="shape=partialRectangle;connectable=0;fillColor=none;fontStyle=1;fontColor=#F0F4F8;" vertex="1" parent="t_bor_3">
+          <mxGeometry width="55" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t_bor_3v" value="tool_id" style="shape=partialRectangle;connectable=0;fillColor=none;align=left;spacingLeft=8;fontColor=#D9E2EC;" vertex="1" parent="t_bor_3">
+          <mxGeometry x="55" width="195" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t_bor_4" value="" style="shape=tableRow;horizontal=0;fillColor=#181B20;strokeColor=#5C7080;" vertex="1" parent="t_bor">
+          <mxGeometry y="126" width="250" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t_bor_4k" value="" style="shape=partialRectangle;connectable=0;fillColor=none;" vertex="1" parent="t_bor_4">
+          <mxGeometry width="55" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t_bor_4v" value="borrow_date" style="shape=partialRectangle;connectable=0;fillColor=none;align=left;spacingLeft=8;fontColor=#D9E2EC;" vertex="1" parent="t_bor_4">
+          <mxGeometry x="55" width="195" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t_bor_5" value="" style="shape=tableRow;horizontal=0;fillColor=#181B20;strokeColor=#5C7080;" vertex="1" parent="t_bor">
+          <mxGeometry y="158" width="250" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t_bor_5k" value="" style="shape=partialRectangle;connectable=0;fillColor=none;" vertex="1" parent="t_bor_5">
+          <mxGeometry width="55" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t_bor_5v" value="return_date (NULL)" style="shape=partialRectangle;connectable=0;fillColor=none;align=left;spacingLeft=8;fontColor=#D9E2EC;" vertex="1" parent="t_bor_5">
+          <mxGeometry x="55" width="195" height="32" as="geometry" />
+        </mxCell>
+
+        <!-- member -->
+        <mxCell id="t_mem" value="member" style="shape=table;startSize=30;container=1;collapsible=0;childLayout=tableLayout;fixedRows=1;rowLines=0;fontStyle=1;align=center;resizeLast=1;fillColor=#263547;strokeColor=#5C7080;fontColor=#F0F4F8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="370" width="240" height="158" as="geometry" />
+        </mxCell>
+        <mxCell id="t_mem_1" value="" style="shape=tableRow;horizontal=0;fillColor=#181B20;strokeColor=#5C7080;bottom=1;" vertex="1" parent="t_mem">
+          <mxGeometry y="30" width="240" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t_mem_1k" value="PK" style="shape=partialRectangle;connectable=0;fillColor=none;fontStyle=1;fontColor=#F0F4F8;" vertex="1" parent="t_mem_1">
+          <mxGeometry width="55" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t_mem_1v" value="member_id" style="shape=partialRectangle;connectable=0;fillColor=none;align=left;spacingLeft=8;fontStyle=5;fontColor=#F0F4F8;" vertex="1" parent="t_mem_1">
+          <mxGeometry x="55" width="185" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t_mem_2" value="" style="shape=tableRow;horizontal=0;fillColor=#181B20;strokeColor=#5C7080;" vertex="1" parent="t_mem">
+          <mxGeometry y="62" width="240" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t_mem_2k" value="" style="shape=partialRectangle;connectable=0;fillColor=none;" vertex="1" parent="t_mem_2">
+          <mxGeometry width="55" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t_mem_2v" value="member_name" style="shape=partialRectangle;connectable=0;fillColor=none;align=left;spacingLeft=8;fontColor=#D9E2EC;" vertex="1" parent="t_mem_2">
+          <mxGeometry x="55" width="185" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t_mem_3" value="" style="shape=tableRow;horizontal=0;fillColor=#181B20;strokeColor=#5C7080;" vertex="1" parent="t_mem">
+          <mxGeometry y="94" width="240" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t_mem_3k" value="" style="shape=partialRectangle;connectable=0;fillColor=none;" vertex="1" parent="t_mem_3">
+          <mxGeometry width="55" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t_mem_3v" value="phone (NULL)" style="shape=partialRectangle;connectable=0;fillColor=none;align=left;spacingLeft=8;fontColor=#D9E2EC;" vertex="1" parent="t_mem_3">
+          <mxGeometry x="55" width="185" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t_mem_4" value="" style="shape=tableRow;horizontal=0;fillColor=#181B20;strokeColor=#5C7080;" vertex="1" parent="t_mem">
+          <mxGeometry y="126" width="240" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t_mem_4k" value="" style="shape=partialRectangle;connectable=0;fillColor=none;" vertex="1" parent="t_mem_4">
+          <mxGeometry width="55" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t_mem_4v" value="join_date" style="shape=partialRectangle;connectable=0;fillColor=none;align=left;spacingLeft=8;fontColor=#D9E2EC;" vertex="1" parent="t_mem_4">
+          <mxGeometry x="55" width="185" height="32" as="geometry" />
+        </mxCell>
+
+        <!-- certification -->
+        <mxCell id="t_cert" value="certification" style="shape=table;startSize=30;container=1;collapsible=0;childLayout=tableLayout;fixedRows=1;rowLines=0;fontStyle=1;align=center;resizeLast=1;fillColor=#263547;strokeColor=#5C7080;fontColor=#F0F4F8;" vertex="1" parent="1">
+          <mxGeometry x="860" y="370" width="240" height="94" as="geometry" />
+        </mxCell>
+        <mxCell id="t_cert_1" value="" style="shape=tableRow;horizontal=0;fillColor=#181B20;strokeColor=#5C7080;bottom=1;" vertex="1" parent="t_cert">
+          <mxGeometry y="30" width="240" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t_cert_1k" value="PK" style="shape=partialRectangle;connectable=0;fillColor=none;fontStyle=1;fontColor=#F0F4F8;" vertex="1" parent="t_cert_1">
+          <mxGeometry width="55" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t_cert_1v" value="cert_id" style="shape=partialRectangle;connectable=0;fillColor=none;align=left;spacingLeft=8;fontStyle=5;fontColor=#F0F4F8;" vertex="1" parent="t_cert_1">
+          <mxGeometry x="55" width="185" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t_cert_2" value="" style="shape=tableRow;horizontal=0;fillColor=#181B20;strokeColor=#5C7080;" vertex="1" parent="t_cert">
+          <mxGeometry y="62" width="240" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t_cert_2k" value="" style="shape=partialRectangle;connectable=0;fillColor=none;" vertex="1" parent="t_cert_2">
+          <mxGeometry width="55" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t_cert_2v" value="cert_name" style="shape=partialRectangle;connectable=0;fillColor=none;align=left;spacingLeft=8;fontColor=#D9E2EC;" vertex="1" parent="t_cert_2">
+          <mxGeometry x="55" width="185" height="32" as="geometry" />
+        </mxCell>
+
+        <!-- member_certification -->
+        <mxCell id="t_mcert" value="member_certification" style="shape=table;startSize=30;container=1;collapsible=0;childLayout=tableLayout;fixedRows=1;rowLines=0;fontStyle=1;align=center;resizeLast=1;fillColor=#263547;strokeColor=#5C7080;fontColor=#F0F4F8;" vertex="1" parent="1">
+          <mxGeometry x="430" y="610" width="250" height="126" as="geometry" />
+        </mxCell>
+        <mxCell id="t_mcert_1" value="" style="shape=tableRow;horizontal=0;fillColor=#181B20;strokeColor=#5C7080;" vertex="1" parent="t_mcert">
+          <mxGeometry y="30" width="250" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t_mcert_1k" value="PK,FK" style="shape=partialRectangle;connectable=0;fillColor=none;fontStyle=1;fontColor=#F0F4F8;" vertex="1" parent="t_mcert_1">
+          <mxGeometry width="55" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t_mcert_1v" value="member_id" style="shape=partialRectangle;connectable=0;fillColor=none;align=left;spacingLeft=8;fontStyle=5;fontColor=#F0F4F8;" vertex="1" parent="t_mcert_1">
+          <mxGeometry x="55" width="195" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t_mcert_2" value="" style="shape=tableRow;horizontal=0;fillColor=#181B20;strokeColor=#5C7080;bottom=1;" vertex="1" parent="t_mcert">
+          <mxGeometry y="62" width="250" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t_mcert_2k" value="PK,FK" style="shape=partialRectangle;connectable=0;fillColor=none;fontStyle=1;fontColor=#F0F4F8;" vertex="1" parent="t_mcert_2">
+          <mxGeometry width="55" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t_mcert_2v" value="cert_id" style="shape=partialRectangle;connectable=0;fillColor=none;align=left;spacingLeft=8;fontStyle=5;fontColor=#F0F4F8;" vertex="1" parent="t_mcert_2">
+          <mxGeometry x="55" width="195" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t_mcert_3" value="" style="shape=tableRow;horizontal=0;fillColor=#181B20;strokeColor=#5C7080;" vertex="1" parent="t_mcert">
+          <mxGeometry y="94" width="250" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t_mcert_3k" value="" style="shape=partialRectangle;connectable=0;fillColor=none;" vertex="1" parent="t_mcert_3">
+          <mxGeometry width="55" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="t_mcert_3v" value="completion_date" style="shape=partialRectangle;connectable=0;fillColor=none;align=left;spacingLeft=8;fontColor=#D9E2EC;" vertex="1" parent="t_mcert_3">
+          <mxGeometry x="55" width="195" height="32" as="geometry" />
+        </mxCell>
+
+        <!-- Relationships -->
+        <mxCell id="r1" value="stores" style="edgeStyle=orthogonalEdgeStyle;dashed=1;strokeColor=#D9E2EC;fontColor=#D9E2EC;labelBackgroundColor=#121212;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;" edge="1" parent="1" source="t_loc" target="t_tool">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r2" value="requires" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#D9E2EC;fontColor=#D9E2EC;labelBackgroundColor=#121212;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeWidth=2;" edge="1" parent="1" source="t_tool" target="t_req">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r3" value="required by" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#D9E2EC;fontColor=#D9E2EC;labelBackgroundColor=#121212;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeWidth=2;" edge="1" parent="1" source="t_cert" target="t_req">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r4" value="is borrowed in" style="edgeStyle=orthogonalEdgeStyle;dashed=1;strokeColor=#D9E2EC;fontColor=#D9E2EC;labelBackgroundColor=#121212;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;" edge="1" parent="1" source="t_tool" target="t_bor">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r5" value="makes" style="edgeStyle=orthogonalEdgeStyle;dashed=1;strokeColor=#D9E2EC;fontColor=#D9E2EC;labelBackgroundColor=#121212;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;" edge="1" parent="1" source="t_mem" target="t_bor">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r6" value="earns" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#D9E2EC;fontColor=#D9E2EC;labelBackgroundColor=#121212;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeWidth=2;" edge="1" parent="1" source="t_mem" target="t_mcert">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r7" value="awarded in" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#D9E2EC;fontColor=#D9E2EC;labelBackgroundColor=#121212;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeWidth=2;" edge="1" parent="1" source="t_cert" target="t_mcert">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

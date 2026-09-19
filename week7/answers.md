@@ -8,15 +8,15 @@
 ## Task 1 — Complex Student Roster
 
 **Approach / explanation:**
-I queried the `students` table using `IN` to match students majoring in either `'Computer Science'` or `'Information Technology'`, `LIKE 'S%'` to match last names starting with the letter `S`, and `section <> 'Online'` to exclude online-only students. Combining these three predicates with `AND` ensures that only Face-to-Face and Hybrid CS/IT students whose surnames begin with `S` are returned. Running the query against `university_db` returned the 5 expected students (Sofia Santos, Samuel Santiago, Sarah Sy, Daniel Serrano, and Liza Soberano).
+I queried `first_name`, `last_name`, and `major` from the `students` table using `IN` to match students majoring in either `'Computer Science'` or `'Information Technology'`, `LIKE 'S%'` to match last names starting with `S`, and `NOT section = 'Online'` to exclude online-only students. Combining these three conditions with `AND` ensures only Face-to-Face and Hybrid CS/IT students whose surnames begin with `S` are returned. Running the query against `university_db` returned the 5 expected students (Sofia Santos, Samuel Santiago, Sarah Sy, Daniel Serrano, and Liza Soberano).
 
 **Code / query used (if applicable):**
 ```sql
-SELECT student_id, first_name, last_name, major, section
+SELECT first_name, last_name, major
 FROM students
 WHERE major IN ('Computer Science', 'Information Technology')
   AND last_name LIKE 'S%'
-  AND section <> 'Online';
+  AND NOT section = 'Online';
 ```
 
 **Evidence (screenshot filename, output, or file reference in this folder):**
@@ -25,16 +25,16 @@ WHERE major IN ('Computer Science', 'Information Technology')
 ![Task 1 — Complex Student Roster](task1_output.png)
 
 ```text
-+------------+------------+-----------+------------------------+--------------+
-| student_id | first_name | last_name | major                  | section      |
-+------------+------------+-----------+------------------------+--------------+
-|          1 | Sofia      | Santos    | Computer Science       | Face-to-Face |
-|          2 | Samuel     | Santiago  | Information Technology | Hybrid       |
-|          3 | Sarah      | Sy        | Computer Science       | Face-to-Face |
-|          8 | Daniel     | Serrano   | Information Technology | Face-to-Face |
-|         10 | Liza       | Soberano  | Computer Science       | Hybrid       |
-+------------+------------+-----------+------------------------+--------------+
-5 rows in set (0.006 sec)
++------------+-----------+------------------------+
+| first_name | last_name | major                  |
++------------+-----------+------------------------+
+| Sofia      | Santos    | Computer Science       |
+| Samuel     | Santiago  | Information Technology |
+| Sarah      | Sy        | Computer Science       |
+| Daniel     | Serrano   | Information Technology |
+| Liza       | Soberano  | Computer Science       |
++------------+-----------+------------------------+
+5 rows in set (0.059 sec)
 ```
 
 **Reflection question:**
@@ -71,7 +71,7 @@ LIMIT 5;
 | A. Reyes ($71250)   |
 | P. Cruz ($47001)    |
 +---------------------+
-5 rows in set (0.003 sec)
+5 rows in set (0.020 sec)
 ```
 
 **Reflection question:**
@@ -84,11 +84,11 @@ Running `CONCAT` inside the `SELECT` list adds a small CPU cost on the database 
 ## Task 3 — Project Deadline Analysis
 
 **Approach / explanation:**
-I queried the `assignments` table and computed the number of days given for each task using `DATEDIFF(due_date, assigned_date)` with the alias `Days_To_Complete`. Because MySQL evaluates the `WHERE` clause before `SELECT` column aliases are available, I filtered directly with `WHERE DATEDIFF(due_date, assigned_date) > 14` to exclude assignments with 14 or fewer days, then sorted the remaining rows in descending order using `ORDER BY Days_To_Complete DESC`. This returned 4 assignments, starting with `Capstone Proposal` at 44 days down to `SQL Basics Worksheet` at 20 days.
+I queried `assignment_name`, `assigned_date`, and `due_date` from the `assignments` table and calculated the duration of each task using `DATEDIFF(due_date, assigned_date)` aliased as `Days_To_Complete`. Because MySQL evaluates the `WHERE` clause before `SELECT` column aliases are available, I filtered directly with `WHERE DATEDIFF(due_date, assigned_date) > 14` to exclude assignments with 14 or fewer days, then sorted the remaining rows in descending order using `ORDER BY Days_To_Complete DESC`. This returned 4 assignments, starting with `Capstone Proposal` at 44 days down to `SQL Basics Worksheet` at 20 days.
 
 **Code / query used (if applicable):**
 ```sql
-SELECT assignment_name,
+SELECT assignment_name, assigned_date, due_date,
        DATEDIFF(due_date, assigned_date) AS Days_To_Complete
 FROM assignments
 WHERE DATEDIFF(due_date, assigned_date) > 14
@@ -101,15 +101,15 @@ ORDER BY Days_To_Complete DESC;
 ![Task 3 — Project Deadline Analysis](task3_output.png)
 
 ```text
-+----------------------+------------------+
-| assignment_name      | Days_To_Complete |
-+----------------------+------------------+
-| Capstone Proposal    |               44 |
-| Midterm Lab Report   |               25 |
-| Normalization Case   |               21 |
-| SQL Basics Worksheet |               20 |
-+----------------------+------------------+
-4 rows in set (0.004 sec)
++----------------------+---------------+------------+------------------+
+| assignment_name      | assigned_date | due_date   | Days_To_Complete |
++----------------------+---------------+------------+------------------+
+| Capstone Proposal    | 2026-09-01    | 2026-10-15 |               44 |
+| Midterm Lab Report   | 2026-09-10    | 2026-10-05 |               25 |
+| Normalization Case   | 2026-09-01    | 2026-09-22 |               21 |
+| SQL Basics Worksheet | 2026-08-05    | 2026-08-25 |               20 |
++----------------------+---------------+------------+------------------+
+4 rows in set (0.010 sec)
 ```
 
 **Reflection question:**
@@ -122,11 +122,11 @@ Without an alias, MySQL uses the entire raw expression (such as `DATEDIFF(due_da
 ## Task 4 — Comprehensive Data Audit
 
 **Approach / explanation:**
-I audited the `courses` table to retrieve all advanced courses (`course_code LIKE '%ADV%'`) that either lack a description (`course_description IS NULL`) or carry between 4 and 6 credits (`credits BETWEEN 4 AND 6`). I wrapped the two `OR` conditions in parentheses before combining them with `AND course_code LIKE '%ADV%'`, then ordered the result alphabetically by `course_name`. The query returned the 6 matching advanced courses while properly excluding `CS-101` (which has a `NULL` description but is not an `ADV` course) and `MATH-101`.
+I selected `course_code`, `course_name`, and `credits` from the `courses` table to audit all advanced courses (`course_code LIKE '%ADV%'`) that either lack a description (`course_description IS NULL`) or carry between 4 and 6 credits (`credits BETWEEN 4 AND 6`). I wrapped the two `OR` conditions in parentheses before combining them with `AND course_code LIKE '%ADV%'`, then sorted the results alphabetically by `course_name`. The query returned the 6 matching advanced courses while properly excluding `CS-101` (which has a `NULL` description but is not an `ADV` course) and `MATH-101`.
 
 **Code / query used (if applicable):**
 ```sql
-SELECT course_code, course_name, credits, course_description
+SELECT course_code, course_name, credits
 FROM courses
 WHERE (course_description IS NULL OR credits BETWEEN 4 AND 6)
   AND course_code LIKE '%ADV%'
@@ -139,17 +139,17 @@ ORDER BY course_name ASC;
 ![Task 4 — Comprehensive Data Audit](task4_output.png)
 
 ```text
-+-------------+----------------------------+---------+-----------------------------------------+
-| course_code | course_name                | credits | course_description                      |
-+-------------+----------------------------+---------+-----------------------------------------+
-| CS-ADV305   | Advanced Algorithms        |       4 | In-depth study of algorithm design.     |
-| CS-ADV400   | Advanced Capstone Project  |       6 | NULL                                    |
-| CS-ADV101   | Advanced Database Systems  |       5 | NULL                                    |
-| IT-ADV210   | Advanced Networking        |       3 | NULL                                    |
-| ENG-ADV110  | Advanced Technical Writing |       2 | NULL                                    |
-| IT-ADV150   | Advanced Web Development   |       6 | Full-stack development with frameworks. |
-+-------------+----------------------------+---------+-----------------------------------------+
-6 rows in set (0.005 sec)
++-------------+----------------------------+---------+
+| course_code | course_name                | credits |
++-------------+----------------------------+---------+
+| CS-ADV305   | Advanced Algorithms        |       4 |
+| CS-ADV400   | Advanced Capstone Project  |       6 |
+| CS-ADV101   | Advanced Database Systems  |       5 |
+| IT-ADV210   | Advanced Networking        |       3 |
+| ENG-ADV110  | Advanced Technical Writing |       2 |
+| IT-ADV150   | Advanced Web Development   |       6 |
++-------------+----------------------------+---------+
+6 rows in set (0.009 sec)
 ```
 
 **Reflection question:**

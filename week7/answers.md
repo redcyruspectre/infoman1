@@ -1,8 +1,7 @@
 # INFOMAN1 — Week 7 Lab Answers
 
 **Name:** Red Cyrus Oloresisimo | **Student ID:** 2510818 | **Section:** BSIT-II
-**Lab:** Lab 7 — Performance Task Using SQL 3 (Functions, Aliases & Filtering) | **Database:** `university_db`
-**Script:** [queries.sql](queries.sql)
+**Lab:** Lab 7 — Performance Task Using SQL 3 (Functions, Aliases & Filtering) | **Database:** `university_db` ([university_db.sql](university_db.sql))
 
 ---
 
@@ -21,7 +20,7 @@ WHERE major IN ('Computer Science', 'Information Technology')
 ```
 
 **Evidence (screenshot filename, output, or file reference in this folder):**
-`task1_output.png` (and [queries.sql](queries.sql))
+`task1_output.png`
 
 ![Task 1 — Complex Student Roster](task1_output.png)
 
@@ -58,7 +57,7 @@ LIMIT 5;
 ```
 
 **Evidence (screenshot filename, output, or file reference in this folder):**
-`task2_output.png` (and [queries.sql](queries.sql))
+`task2_output.png`
 
 ![Task 2 — Formatting Employee Data](task2_output.png)
 
@@ -97,7 +96,7 @@ ORDER BY Days_To_Complete DESC;
 ```
 
 **Evidence (screenshot filename, output, or file reference in this folder):**
-`task3_output.png` (and [queries.sql](queries.sql))
+`task3_output.png`
 
 ![Task 3 — Project Deadline Analysis](task3_output.png)
 
@@ -135,7 +134,7 @@ ORDER BY course_name ASC;
 ```
 
 **Evidence (screenshot filename, output, or file reference in this folder):**
-`task4_output.png` (and [queries.sql](queries.sql))
+`task4_output.png`
 
 ![Task 4 — Comprehensive Data Audit](task4_output.png)
 

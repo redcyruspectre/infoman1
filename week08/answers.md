@@ -254,6 +254,6 @@ In SQL's logical execution order, `WHERE` runs before `GROUP BY` to filter indiv
 ## Self-Check
 
 - [x] All tasks committed with individual, meaningful commit messages
-- [x] All files placed inside `week8/`
+- [x] All files placed inside `week08/`
 - [x] This file completed and renamed `answers.md`
 - [x] Repository link pasted into Moodle (no files uploaded)

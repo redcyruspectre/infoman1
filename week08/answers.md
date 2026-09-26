@@ -27,6 +27,10 @@ FROM employee
 WHERE first_name LIKE 'Ma%';
 
 -- Task 1.3a: Prove all 500 emp_code values are 5 characters starting with 'E'
+SELECT emp_id, emp_code
+FROM employee
+WHERE emp_code LIKE 'E____';
+
 SELECT COUNT(*) AS matching_codes
 FROM employee
 WHERE emp_code LIKE 'E____';
@@ -38,14 +42,10 @@ WHERE emp_code LIKE 'E_0__';
 ```
 
 **Evidence (screenshot filename, output, or file reference in this folder):**
-`task1_output.png`
-
-![Task 1 — Pattern Matching](task1_output.png)
-
-- **Task 1.1 (`last_name LIKE '%ez'`):** **161 rows** returned (e.g., `1 Mario Gutierrez`, `2 Rico Jimenez`, `16 Bianca Velasquez`, ..., `500 Jose Martinez`).
-- **Task 1.2 (`first_name LIKE 'Ma%'`):** **112 rows** returned (e.g., `1 Mario Sales`, `3 Mavis Sales`, `5 Manuel Sales`, ..., `497 Mario Support`).
-- **Task 1.3a (`emp_code LIKE 'E____'`):** **500 rows** matched (`matching_codes = 500`), confirming every employee code is exactly 5 characters starting with `E`.
-- **Task 1.3b (`emp_code LIKE 'E_0__'`):** **48 rows** returned (e.g., `E9042 Isabel Cruz`, `E1041 John Navarro`, `E9032 Leo Tolentino`, ..., `E3019 Jose Martinez`).
+- **Task 1.1 (`last_name LIKE '%ez'`):** [task1_1_output.txt](task1_1_output.txt) — **161 rows** returned.
+- **Task 1.2 (`first_name LIKE 'Ma%'`):** [task1_2_output.txt](task1_2_output.txt) — **112 rows** returned.
+- **Task 1.3a (`emp_code LIKE 'E____'`):** [task1_3a_output.txt](task1_3a_output.txt) — **500 rows** returned (`matching_codes = 500`), confirming every employee code is exactly 5 characters starting with `E`.
+- **Task 1.3b (`emp_code LIKE 'E_0__'`):** [task1_3b_output.txt](task1_3b_output.txt) — **48 rows** returned.
 
 **Reflection question:**
 Why do we use the `%` wildcard instead of the `_` wildcard when searching for fields containing a specific keyword?
@@ -254,6 +254,6 @@ In SQL's logical execution order, `WHERE` runs before `GROUP BY` to filter indiv
 ## Self-Check
 
 - [x] All tasks committed with individual, meaningful commit messages
-- [x] All files placed inside `week8/`
+- [x] All files placed inside `week08/`
 - [x] This file completed and renamed `answers.md`
 - [x] Repository link pasted into Moodle (no files uploaded)

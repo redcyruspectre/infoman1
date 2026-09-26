@@ -1,0 +1,59 @@
+﻿--------------
+SELECT emp_code, first_name, last_name FROM employee WHERE emp_code LIKE 'E_0__'
+--------------
+
++----------+------------+------------+
+| emp_code | first_name | last_name  |
++----------+------------+------------+
+| E9042    | Isabel     | Cruz       |
+| E1041    | John       | Navarro    |
+| E9032    | Leo        | Tolentino  |
+| E6062    | Jacob      | Morales    |
+| E7043    | Matthew    | Jimenez    |
+| E9045    | Vanessa    | Gutierrez  |
+| E8035    | Matthew    | Soriano    |
+| E6040    | Liam       | Mendoza    |
+| E8095    | Maricel    | Dela Cruz  |
+| E9020    | Olivia     | Pascual    |
+| E2053    | Emma       | Perez      |
+| E7064    | Oscar      | Perez      |
+| E1003    | Lucia      | Velasquez  |
+| E5060    | Oscar      | Castillo   |
+| E1084    | Liam       | Salazar    |
+| E9060    | Rico       | Rivera     |
+| E6013    | Bianca     | Tan        |
+| E4088    | Isabel     | Morales    |
+| E4047    | Helen      | Pascual    |
+| E4067    | Mario      | Lim        |
+| E1080    | Yna        | Salazar    |
+| E4039    | Hannah     | Navarro    |
+| E2047    | Walter     | Ramos      |
+| E2030    | Gabriel    | Morales    |
+| E6077    | Maricel    | Villanueva |
+| E3015    | Sara       | Aquino     |
+| E3004    | Noel       | Gutierrez  |
+| E3010    | Jacob      | Martinez   |
+| E3059    | John       | Cruz       |
+| E3069    | Hannah     | Ramirez    |
+| E3051    | John       | Gomez      |
+| E4005    | Carmen     | Tolentino  |
+| E4078    | Dennis     | Martinez   |
+| E1087    | Olivia     | Bautista   |
+| E6025    | Carmen     | Mendoza    |
+| E6085    | Lara       | Villanueva |
+| E4091    | Maria      | Ortiz      |
+| E1032    | Victor     | Domingo    |
+| E2042    | Liam       | Navarro    |
+| E7029    | Liam       | Mendoza    |
+| E5065    | Mavis      | Santos     |
+| E3072    | Marisol    | Mendoza    |
+| E5047    | Matthew    | Reyes      |
+| E8087    | Karen      | Chua       |
+| E9080    | Victor     | Morales    |
+| E3090    | Maria      | Rodriguez  |
+| E8066    | Olivia     | Chua       |
+| E3019    | Jose       | Martinez   |
++----------+------------+------------+
+48 rows in set (0.008 sec)
+
+Bye

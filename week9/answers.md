@@ -24,7 +24,9 @@ ORDER BY o.order_id;
 ```
 
 **Evidence (screenshot filename, output, or file reference in this folder):**
-[task1_output.txt](task1_output.txt) (and [week9_queries.sql](week9_queries.sql))
+`task1_output.png` (and [week9_queries.sql](week9_queries.sql))
+
+![Task 1 — INNER JOIN Basics](task1_output.png)
 
 ```text
 +--------------+---------+----------+------------+
@@ -68,7 +70,11 @@ ORDER BY s.student_id;
 ```
 
 **Evidence (screenshot filename, output, or file reference in this folder):**
-[task2a_output.txt](task2a_output.txt), [task2b_output.txt](task2b_output.txt) (and [week9_queries.sql](week9_queries.sql))
+`task2a_output.png`, `task2b_output.png` (and [week9_queries.sql](week9_queries.sql))
+
+![Task 2a — LEFT JOIN All Students](task2a_output.png)
+
+![Task 2b — Students Who Never Ordered](task2b_output.png)
 
 ```text
 -- Query (a)
@@ -127,7 +133,9 @@ ORDER BY o.order_id, m.item_name;
 ```
 
 **Evidence (screenshot filename, output, or file reference in this folder):**
-[task3_output.txt](task3_output.txt) (and [week9_queries.sql](week9_queries.sql))
+`task3_output.png` (and [week9_queries.sql](week9_queries.sql))
+
+![Task 3 — Four-Table Canteen Report](task3_output.png)
 
 ```text
 +--------------+---------+----------+--------------+----------+-------+------------+
@@ -202,7 +210,13 @@ ORDER BY o.order_date DESC, o.order_id DESC, s.student_id ASC, m.item_name ASC;
 ```
 
 **Evidence (screenshot filename, output, or file reference in this folder):**
-[task4a_output.txt](task4a_output.txt), [task4b_output.txt](task4b_output.txt) (and [week9_queries.sql](week9_queries.sql))
+`task4a_output.png`, `task4b_output.png`, `task4c_output.png` (and [week9_queries.sql](week9_queries.sql))
+
+![Task 4a — Filtered INNER JOIN (4 rows)](task4a_output.png)
+
+![Task 4b — Broken LEFT JOIN with WHERE (4 rows)](task4b_output.png)
+
+![Task 4c — Fixed LEFT JOIN with ON Condition (6 rows)](task4c_output.png)
 
 - **Version 1 (`INNER JOIN` + `WHERE o.order_date >= '2026-08-01'`):** **4 rows** (Dan Reyes on `2026-08-16`, Ana Cruz on `2026-08-15`, and Ana Cruz's 2 items on `2026-08-10`).
 - **Version 2 Broken (`LEFT JOIN` + `WHERE o.order_date >= '2026-08-01'`):** **4 rows** — identical to Version 1; Ben Lim and Cara Yu are dropped (a 2-row loss compared to the true outer join) because their unmatched `o.order_date` is `NULL`, and `WHERE` rejects `NULL >= '2026-08-01'`.

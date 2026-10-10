@@ -1,0 +1,121 @@
+﻿=== Task 4a: Add contact_number column to employees ===
+--------------
+ALTER TABLE employees ADD COLUMN contact_number VARCHAR(20)
+--------------
+
+Query OK, 0 rows affected (0.292 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+--------------
+DESCRIBE employees
+--------------
+
++----------------+--------------+------+-----+---------+-------+
+| Field          | Type         | Null | Key | Default | Extra |
++----------------+--------------+------+-----+---------+-------+
+| employee_id    | int          | NO   | PRI | NULL    |       |
+| employee_name  | varchar(100) | NO   |     | NULL    |       |
+| manager_id     | int          | YES  |     | NULL    |       |
+| contact_number | varchar(20)  | YES  |     | NULL    |       |
++----------------+--------------+------+-----+---------+-------+
+4 rows in set (0.037 sec)
+
+=== Task 4b (Rule 1): Add NOT NULL constraint to products.product_name ===
+--------------
+ALTER TABLE products MODIFY COLUMN product_name VARCHAR(100) NOT NULL
+--------------
+
+Query OK, 0 rows affected (0.791 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+=== Rule 1 - Valid INSERT (passes) ===
+--------------
+INSERT INTO products (product_name, sku, price, stock_quantity, status) VALUES ('Highlighter', 'HL-001', 35.00, 60, 'Active')
+--------------
+
+Query OK, 1 row affected (0.017 sec)
+
+=== Rule 1 - Invalid INSERT (rejected: NULL product_name) ===
+--------------
+INSERT INTO products (product_name, sku, price, stock_quantity, status) VALUES (NULL, 'HL-002', 35.00, 60, 'Active')
+--------------
+ERROR 1048 (23000) at line 1: Column 'product_name' cannot be null
+
+=== Task 4b (Rule 2): Add UNIQUE constraint to products.sku ===
+--------------
+ALTER TABLE products ADD CONSTRAINT uq_products_sku UNIQUE (sku)
+--------------
+
+Query OK, 0 rows affected (0.550 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+=== Rule 2 - Valid INSERT (passes) ===
+--------------
+INSERT INTO products (product_name, sku, price, stock_quantity, status) VALUES ('Marker', 'MK-001', 40.00, 45, 'Active')
+--------------
+
+Query OK, 1 row affected (0.035 sec)
+
+=== Rule 2 - Invalid INSERT (rejected: duplicate sku) ===
+--------------
+INSERT INTO products (product_name, sku, price, stock_quantity, status) VALUES ('Marker Copy', 'MK-001', 42.00, 10, 'Active')
+--------------
+ERROR 1062 (23000) at line 1: Duplicate entry 'MK-001' for key 'products.uq_products_sku'
+
+=== Task 4b (Rule 3): Add CHECK (price > 0) constraint to products.price ===
+--------------
+ALTER TABLE products ADD CONSTRAINT chk_products_price CHECK (price > 0)
+--------------
+
+Query OK, 8 rows affected (0.785 sec)
+Records: 8  Duplicates: 0  Warnings: 0
+
+=== Rule 3 - Valid INSERT (passes) ===
+--------------
+INSERT INTO products (product_name, sku, price, stock_quantity, status) VALUES ('Folder', 'FL-001', 18.50, 120, 'Active')
+--------------
+
+Query OK, 1 row affected (0.027 sec)
+
+=== Rule 3 - Invalid INSERT (rejected: negative price) ===
+--------------
+INSERT INTO products (product_name, sku, price, stock_quantity, status) VALUES ('Broken Item', 'BRK-001', -5.00, 10, 'Active')
+--------------
+ERROR 3819 (HY000) at line 1: Check constraint 'chk_products_price' is violated.
+
+=== Final Schema & Table Verification ===
+--------------
+DESCRIBE products
+--------------
+
++----------------+---------------+------+-----+---------+----------------+
+| Field          | Type          | Null | Key | Default | Extra          |
++----------------+---------------+------+-----+---------+----------------+
+| product_id     | int           | NO   | PRI | NULL    | auto_increment |
+| product_name   | varchar(100)  | NO   |     | NULL    |                |
+| sku            | varchar(30)   | YES  | UNI | NULL    |                |
+| price          | decimal(10,2) | YES  |     | NULL    |                |
+| stock_quantity | int           | YES  |     | NULL    |                |
+| status         | varchar(20)   | YES  |     | NULL    |                |
++----------------+---------------+------+-----+---------+----------------+
+6 rows in set (0.039 sec)
+
+--------------
+SELECT product_id, product_name, sku, price, stock_quantity, status FROM products ORDER BY product_id
+--------------
+
++------------+-----------------------+--------------+--------+----------------+--------+
+| product_id | product_name          | sku          | price  | stock_quantity | status |
++------------+-----------------------+--------------+--------+----------------+--------+
+|          1 | Notebook              | NB-001       |  45.00 |            100 | Active |
+|          2 | Ballpen               | BP-001       |  15.00 |            250 | Active |
+|          3 | USB Drive             | USB-001      | 350.00 |             30 | Active |
+|          4 | Ruler                 | RL-001       |  25.00 |             80 | Active |
+|          6 | Scientific Calculator | CALC-SCI-001 | 875.00 |             20 | Active |
+|          7 | Compass               | CMP-001      | 120.00 |             50 | Active |
+|          8 | Highlighter           | HL-001       |  35.00 |             60 | Active |
+|          9 | Marker                | MK-001       |  40.00 |             45 | Active |
+|         11 | Folder                | FL-001       |  18.50 |            120 | Active |
++------------+-----------------------+--------------+--------+----------------+--------+
+9 rows in set (0.005 sec)
+

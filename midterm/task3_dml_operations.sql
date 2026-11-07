@@ -27,7 +27,7 @@ SELECT booking_id, session_code, ticket_category, ticket_price, tickets_booked
 FROM event_booking_flat
 ORDER BY booking_id, session_code;
 
--- Insert distinct atomic speakers extracted from speaker_list
+-- Insert distinct atomic speakers split from speaker_list
 INSERT INTO speakers (speaker_name) VALUES
 ('Dr. Perez'),
 ('Engr. Cruz'),
@@ -45,35 +45,38 @@ INNER JOIN speakers AS sp
   ON FIND_IN_SET(sp.speaker_name, REPLACE(f.speaker_list, ', ', ',')) > 0
 ORDER BY f.booking_id, f.session_code, sp.speaker_id;
 
--- Insert unbooked venue V-CAMPUS and temporary venue V-TEMP
-INSERT INTO venues (venue_code, venue_name, venue_city, venue_capacity) VALUES
-('V-CAMPUS', 'Campus Innovation Hall', 'Quezon City', 200),
-('V-TEMP', 'Temporary Annex Pavilion', 'Makati', 50);
+-- Add new unbooked venue V-CAMPUS
+INSERT INTO venues (venue_code, venue_name, venue_city, venue_capacity)
+VALUES ('V-CAMPUS', 'University Amphitheater', 'Quezon City', 500);
 
--- Safe Change Loop 1: 10% ticket price increase for VIP sessions
--- Step 1: Preview rows
+-- Safe Change Loop 1: 10% price increase on tickets originally priced above 400.00
+-- Step 1: Preview target rows
 SELECT booking_id, session_code, ticket_category, ticket_price,
        ROUND(ticket_price * 1.10, 2) AS projected_price
 FROM booking_sessions
-WHERE ticket_category = 'VIP';
+WHERE ticket_price > 400.00
+ORDER BY booking_id, session_code;
 
 -- Step 2: Confirm target count
 SELECT COUNT(*) AS target_rows
 FROM booking_sessions
-WHERE ticket_category = 'VIP';
+WHERE ticket_price > 400.00;
 
--- Step 3: Execute UPDATE
+-- Step 3: Execute targeted UPDATE
 UPDATE booking_sessions
 SET ticket_price = ROUND(ticket_price * 1.10, 2)
-WHERE ticket_category = 'VIP';
+WHERE ticket_price > 400.00;
 
--- Step 4: Verify changes
+-- Step 4: Verify updated prices
 SELECT booking_id, session_code, ticket_category, ticket_price
 FROM booking_sessions
-WHERE ticket_category = 'VIP';
+ORDER BY booking_id, session_code;
 
--- Safe Change Loop 2: DELETE of temporary venue V-TEMP by primary key
--- Step 1: Preview row
+-- Safe Change Loop 2: Insert temporary venue V-TEMP and safely DELETE by primary key
+INSERT INTO venues (venue_code, venue_name, venue_city, venue_capacity)
+VALUES ('V-TEMP', 'Temporary Annex Pavilion', 'Makati', 50);
+
+-- Step 1: Preview target row
 SELECT venue_code, venue_name, venue_city, venue_capacity
 FROM venues
 WHERE venue_code = 'V-TEMP';
@@ -83,11 +86,11 @@ SELECT COUNT(*) AS target_rows
 FROM venues
 WHERE venue_code = 'V-TEMP';
 
--- Step 3: Execute DELETE
+-- Step 3: Execute targeted DELETE
 DELETE FROM venues
 WHERE venue_code = 'V-TEMP';
 
--- Step 4: Verify changes
+-- Step 4: Verify deletion
 SELECT venue_code, venue_name, venue_city, venue_capacity
 FROM venues
 ORDER BY venue_code;

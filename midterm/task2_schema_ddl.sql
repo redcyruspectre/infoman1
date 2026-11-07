@@ -10,7 +10,7 @@ DROP TABLE IF EXISTS speakers;
 DROP TABLE IF EXISTS venues;
 DROP TABLE IF EXISTS organizers;
 
--- Organizers table (eliminates transitive organizer attributes from bookings)
+-- Organizers table (eliminates transitive organizer name and email from bookings)
 CREATE TABLE organizers (
     organizer_id INT PRIMARY KEY,
     organizer_name VARCHAR(100) NOT NULL,
@@ -27,11 +27,12 @@ CREATE TABLE venues (
     CONSTRAINT chk_venue_capacity CHECK (venue_capacity > 0)
 ) ENGINE=InnoDB;
 
--- Bookings table (one row per event booking)
+-- Bookings table (one row per event booking with default status)
 CREATE TABLE bookings (
     booking_id INT PRIMARY KEY,
     booking_date DATE NOT NULL,
     event_title VARCHAR(150) NOT NULL,
+    booking_status VARCHAR(20) NOT NULL DEFAULT 'CONFIRMED',
     organizer_id INT NOT NULL,
     venue_code VARCHAR(20) NOT NULL,
     CONSTRAINT fk_bookings_organizer FOREIGN KEY (organizer_id) REFERENCES organizers(organizer_id),
@@ -47,7 +48,7 @@ CREATE TABLE booking_sessions (
     tickets_booked INT NOT NULL DEFAULT 1,
     PRIMARY KEY (booking_id, session_code),
     CONSTRAINT fk_sessions_booking FOREIGN KEY (booking_id) REFERENCES bookings(booking_id),
-    CONSTRAINT chk_ticket_price CHECK (ticket_price > 0),
+    CONSTRAINT chk_ticket_price CHECK (ticket_price >= 0.00),
     CONSTRAINT chk_tickets_booked CHECK (tickets_booked > 0)
 ) ENGINE=InnoDB;
 

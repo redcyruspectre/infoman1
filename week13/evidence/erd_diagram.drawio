@@ -1,0 +1,46 @@
+<mxfile host="app.diagrams.net" modified="2026-11-15T14:00:00.000Z" agent="INFOMAN1" version="24.0.0">
+  <diagram id="vetclinic-f1-erd" name="VetClinic 3NF Logical ERD">
+    <mxGraphModel dx="1480" dy="820" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1480" pageHeight="820" background="#111214">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="owner" value="owner&#xa;---&#xa;PK owner_id (INT)&#xa;first_name (VARCHAR 50, NN)&#xa;last_name (VARCHAR 50, NN)&#xa;UQ phone_number (VARCHAR 15, NN)&#xa;UQ email (VARCHAR 100, NN)" style="shape=table;startSize=30;container=0;collapsible=0;childLayout=tableLayout;fillColor=#181C24;strokeColor=#6E82A0;fontColor=#E2E8F0;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="80" width="270" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="pet" value="pet&#xa;---&#xa;PK pet_id (INT)&#xa;FK owner_id (INT, NN)&#xa;pet_name (VARCHAR 50, NN)&#xa;species (VARCHAR 30, NN)&#xa;age (TINYINT, NN, &lt;=40)" style="shape=table;startSize=30;container=0;collapsible=0;childLayout=tableLayout;fillColor=#181C24;strokeColor=#6E82A0;fontColor=#E2E8F0;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="460" y="80" width="270" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="vaccine" value="vaccine&#xa;---&#xa;PK vaccine_id (INT)&#xa;UQ vaccine_name (VARCHAR 100, NN)&#xa;unit_fee (DECIMAL 8,2, &gt;=0)&#xa;doses_available (INT, &gt;=0)" style="shape=table;startSize=30;container=0;collapsible=0;childLayout=tableLayout;fillColor=#181C24;strokeColor=#6E82A0;fontColor=#E2E8F0;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="920" y="80" width="290" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="veterinarian" value="veterinarian&#xa;---&#xa;PK vet_id (INT)&#xa;first_name (VARCHAR 50, NN)&#xa;last_name (VARCHAR 50, NN)&#xa;UQ license_no (VARCHAR 30, NN)&#xa;specialization (VARCHAR 100, NN)" style="shape=table;startSize=30;container=0;collapsible=0;childLayout=tableLayout;fillColor=#181C24;strokeColor=#6E82A0;fontColor=#E2E8F0;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="420" width="270" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="appointment" value="appointment&#xa;---&#xa;PK appointment_id (INT)&#xa;FK pet_id (INT, NN)&#xa;FK vet_id (INT, NN)&#xa;appointment_date (DATETIME, NN)&#xa;reason_for_visit (VARCHAR 255, NN)&#xa;consultation_fee (DECIMAL 8,2, &gt;=0)&#xa;status (VARCHAR 20, DEFAULT SCHEDULED)" style="shape=table;startSize=30;container=0;collapsible=0;childLayout=tableLayout;fillColor=#181C24;strokeColor=#6E82A0;fontColor=#E2E8F0;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="450" y="410" width="300" height="210" as="geometry" />
+        </mxCell>
+        <mxCell id="vaccination_record" value="vaccination_record&#xa;---&#xa;PK,FK pet_id (INT, NN)&#xa;PK,FK vaccine_id (INT, NN)&#xa;PK vaccination_date (DATE, NN)&#xa;FK vet_id (INT, NN)&#xa;notes (VARCHAR 255, NULL)" style="shape=table;startSize=30;container=0;collapsible=0;childLayout=tableLayout;fillColor=#181C24;strokeColor=#6E82A0;fontColor=#E2E8F0;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="910" y="420" width="320" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="rel1" value="owns" style="edgeStyle=orthogonalEdgeStyle;dashed=1;strokeColor=#CBD5E1;fontColor=#E2E8F0;startArrow=ERmandOne;endArrow=ERzeroToMany;" edge="1" parent="1" source="owner" target="pet">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel2" value="books" style="edgeStyle=orthogonalEdgeStyle;dashed=1;strokeColor=#CBD5E1;fontColor=#E2E8F0;startArrow=ERmandOne;endArrow=ERzeroToMany;" edge="1" parent="1" source="pet" target="appointment">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel3" value="attends" style="edgeStyle=orthogonalEdgeStyle;dashed=1;strokeColor=#CBD5E1;fontColor=#E2E8F0;startArrow=ERmandOne;endArrow=ERzeroToMany;" edge="1" parent="1" source="veterinarian" target="appointment">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel4" value="used in" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#CBD5E1;fontColor=#E2E8F0;startArrow=ERmandOne;endArrow=ERzeroToMany;" edge="1" parent="1" source="vaccine" target="vaccination_record">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel5" value="receives" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#CBD5E1;fontColor=#E2E8F0;startArrow=ERmandOne;endArrow=ERzeroToMany;" edge="1" parent="1" source="pet" target="vaccination_record">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel6" value="administers" style="edgeStyle=orthogonalEdgeStyle;dashed=1;strokeColor=#CBD5E1;fontColor=#E2E8F0;startArrow=ERmandOne;endArrow=ERzeroToMany;" edge="1" parent="1" source="veterinarian" target="vaccination_record">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

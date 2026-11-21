@@ -1,0 +1,6 @@
+# Local secrets and build artifacts (never commit credentials)
+app/.env
+.env
+app/build/
+app/lib/*.jar
+*.class

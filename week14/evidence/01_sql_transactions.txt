@@ -1,0 +1,469 @@
+﻿--------------
+-- INFOMAN1 Week 14 (F2): Transaction Commit, Rollback & Savepoint Scenarios
+--------------
+
+Query OK, 0 rows affected (0.004 sec)
+
+--------------
+-- Student: Red Cyrus Oloresisimo | ID: 2510818 | Section: BSIT-II
+--------------
+
+Query OK, 0 rows affected (0.003 sec)
+
+--------------
+-- Prerequisites: run in a disposable database (e.g., vetclinic_f2_test) initialized
+--------------
+
+Query OK, 0 rows affected (0.002 sec)
+
+--------------
+-- with week13/schema.sql, week13/seed.sql, and week13/views.sql.
+--------------
+
+Query OK, 0 rows affected (0.001 sec)
+
+--------------
+-- Never run against production data. Contains no DROP DATABASE.
+--------------
+
+Query OK, 0 rows affected (0.002 sec)
+
+--------------
+--
+--------------
+
+Query OK, 0 rows affected (0.002 sec)
+
+--------------
+-- Expected Seed Baseline:
+--------------
+
+Query OK, 0 rows affected (0.001 sec)
+
+--------------
+--   vaccine_id = 2 (5-in-1 DHPPiL): doses_available = 14
+--------------
+
+Query OK, 0 rows affected (0.002 sec)
+
+--------------
+--   vaccine_id = 3 (4-in-1 FVRCP):  doses_available = 10
+--------------
+
+Query OK, 0 rows affected (0.004 sec)
+
+--------------
+--   vaccine_id = 4 (Bordetella):    doses_available = 8
+--------------
+
+Query OK, 0 rows affected (0.003 sec)
+
+--------------
+--   vaccination_record count = 4
+--------------
+
+Query OK, 0 rows affected (0.003 sec)
+
+--------------
+-- Scenario 1: Successful atomic commit (vaccine_id = 4, pet_id = 4)
+--------------
+
+Query OK, 0 rows affected (0.003 sec)
+
+--------------
+-- Expected: doses_available 8 -> 7 AND vaccination_record count 4 -> 5
+--------------
+
+Query OK, 0 rows affected (0.003 sec)
+
+--------------
+SELECT vaccine_id, vaccine_name, doses_available FROM vaccine WHERE vaccine_id = 4
+--------------
+
++------------+-----------------+-----------------+
+| vaccine_id | vaccine_name    | doses_available |
++------------+-----------------+-----------------+
+|          4 | Bordetella Oral |               8 |
++------------+-----------------+-----------------+
+1 row in set (0.009 sec)
+
+--------------
+SELECT COUNT(*) AS vacc_records_before FROM vaccination_record
+--------------
+
++---------------------+
+| vacc_records_before |
++---------------------+
+|                   4 |
++---------------------+
+1 row in set (0.013 sec)
+
+--------------
+START TRANSACTION
+--------------
+
+Query OK, 0 rows affected (0.004 sec)
+
+--------------
+SELECT vaccine_id, vaccine_name, doses_available
+FROM vaccine
+WHERE vaccine_id = 4
+FOR UPDATE
+--------------
+
++------------+-----------------+-----------------+
+| vaccine_id | vaccine_name    | doses_available |
++------------+-----------------+-----------------+
+|          4 | Bordetella Oral |               8 |
++------------+-----------------+-----------------+
+1 row in set (0.041 sec)
+
+--------------
+UPDATE vaccine
+SET doses_available = doses_available - 1
+WHERE vaccine_id = 4 AND doses_available > 0
+--------------
+
+Query OK, 1 row affected (0.008 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+--------------
+SELECT ROW_COUNT() AS changed_rows
+--------------
+
++--------------+
+| changed_rows |
++--------------+
+|            1 |
++--------------+
+1 row in set (0.009 sec)
+
+--------------
+INSERT INTO vaccination_record (pet_id, vaccine_id, vet_id, vaccination_date, notes)
+VALUES (4, 4, 3, '2026-11-18', 'Oral Bordetella dose committed atomically')
+--------------
+
+Query OK, 1 row affected (0.011 sec)
+
+--------------
+COMMIT
+--------------
+
+Query OK, 0 rows affected (0.018 sec)
+
+--------------
+SELECT vaccine_id, vaccine_name, doses_available FROM vaccine WHERE vaccine_id = 4
+--------------
+
++------------+-----------------+-----------------+
+| vaccine_id | vaccine_name    | doses_available |
++------------+-----------------+-----------------+
+|          4 | Bordetella Oral |               7 |
++------------+-----------------+-----------------+
+1 row in set (0.004 sec)
+
+--------------
+SELECT pet_id, vaccine_id, vet_id, vaccination_date, notes
+FROM vaccination_record
+WHERE pet_id = 4 AND vaccine_id = 4
+--------------
+
++--------+------------+--------+------------------+-------------------------------------------+
+| pet_id | vaccine_id | vet_id | vaccination_date | notes                                     |
++--------+------------+--------+------------------+-------------------------------------------+
+|      4 |          4 |      3 | 2026-11-18       | Oral Bordetella dose committed atomically |
++--------+------------+--------+------------------+-------------------------------------------+
+1 row in set (0.010 sec)
+
+--------------
+-- Scenario 2: Controlled post-write failure and full rollback (vaccine_id = 3)
+--------------
+
+Query OK, 0 rows affected (0.001 sec)
+
+--------------
+-- Expected: intermediate doses_available = 9, pet_id = 999 fails (ERROR 1452),
+--------------
+
+Query OK, 0 rows affected (0.001 sec)
+
+--------------
+-- ROLLBACK restores doses_available = 10 and vaccination_record count remains 5.
+--------------
+
+Query OK, 0 rows affected (0.001 sec)
+
+--------------
+SELECT vaccine_id, vaccine_name, doses_available FROM vaccine WHERE vaccine_id = 3
+--------------
+
++------------+--------------------+-----------------+
+| vaccine_id | vaccine_name       | doses_available |
++------------+--------------------+-----------------+
+|          3 | 4-in-1 FVRCP (Cat) |              10 |
++------------+--------------------+-----------------+
+1 row in set (0.002 sec)
+
+--------------
+SELECT COUNT(*) AS vacc_records_before_fail FROM vaccination_record
+--------------
+
++--------------------------+
+| vacc_records_before_fail |
++--------------------------+
+|                        5 |
++--------------------------+
+1 row in set (0.001 sec)
+
+--------------
+START TRANSACTION
+--------------
+
+Query OK, 0 rows affected (0.002 sec)
+
+--------------
+SELECT vaccine_id, vaccine_name, doses_available
+FROM vaccine
+WHERE vaccine_id = 3
+FOR UPDATE
+--------------
+
++------------+--------------------+-----------------+
+| vaccine_id | vaccine_name       | doses_available |
++------------+--------------------+-----------------+
+|          3 | 4-in-1 FVRCP (Cat) |              10 |
++------------+--------------------+-----------------+
+1 row in set (0.003 sec)
+
+--------------
+UPDATE vaccine
+SET doses_available = doses_available - 1
+WHERE vaccine_id = 3 AND doses_available > 0
+--------------
+
+Query OK, 1 row affected (0.010 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+--------------
+SELECT ROW_COUNT() AS changed_rows
+--------------
+
++--------------+
+| changed_rows |
++--------------+
+|            1 |
++--------------+
+1 row in set (0.003 sec)
+
+--------------
+SELECT vaccine_id, doses_available AS intermediate_doses FROM vaccine WHERE vaccine_id = 3
+--------------
+
++------------+--------------------+
+| vaccine_id | intermediate_doses |
++------------+--------------------+
+|          3 |                  9 |
++------------+--------------------+
+1 row in set (0.006 sec)
+
+--------------
+-- Deliberate post-write failure: nonexistent pet_id = 999 triggers FK ERROR 1452
+--------------
+
+Query OK, 0 rows affected (0.002 sec)
+
+--------------
+INSERT INTO vaccination_record (pet_id, vaccine_id, vet_id, vaccination_date, notes)
+VALUES (999, 3, 3, '2026-11-18', 'Forced post-write failure test')
+--------------
+
+ERROR 1452 (23000) at line 62: Cannot add or update a child row: a foreign key constraint fails (`vetclinic_f2_test`.`vaccination_record`, CONSTRAINT `fk_vacc_pet` FOREIGN KEY (`pet_id`) REFERENCES `pet` (`pet_id`))
+--------------
+ROLLBACK
+--------------
+
+Query OK, 0 rows affected (0.031 sec)
+
+--------------
+SELECT vaccine_id, vaccine_name, doses_available AS doses_after_rollback FROM vaccine WHERE vaccine_id = 3
+--------------
+
++------------+--------------------+----------------------+
+| vaccine_id | vaccine_name       | doses_after_rollback |
++------------+--------------------+----------------------+
+|          3 | 4-in-1 FVRCP (Cat) |                   10 |
++------------+--------------------+----------------------+
+1 row in set (0.007 sec)
+
+--------------
+SELECT COUNT(*) AS vacc_records_after_rollback FROM vaccination_record
+--------------
+
++-----------------------------+
+| vacc_records_after_rollback |
++-----------------------------+
+|                           5 |
++-----------------------------+
+1 row in set (0.005 sec)
+
+--------------
+-- Scenario 3: Savepoint partial rollback vs. full rollback (vaccine_id = 2)
+--------------
+
+Query OK, 0 rows affected (0.004 sec)
+
+--------------
+-- Expected: 14 -> 13 -> SAVEPOINT -> mistaken insert (6 rows) -> ROLLBACK TO SAVEPOINT (5 rows, still 13) -> ROLLBACK (14)
+--------------
+
+Query OK, 0 rows affected (0.002 sec)
+
+--------------
+SELECT vaccine_id, vaccine_name, doses_available FROM vaccine WHERE vaccine_id = 2
+--------------
+
++------------+---------------------+-----------------+
+| vaccine_id | vaccine_name        | doses_available |
++------------+---------------------+-----------------+
+|          2 | 5-in-1 DHPPiL (Dog) |              14 |
++------------+---------------------+-----------------+
+1 row in set (0.003 sec)
+
+--------------
+SELECT COUNT(*) AS vacc_records_before_sp FROM vaccination_record
+--------------
+
++------------------------+
+| vacc_records_before_sp |
++------------------------+
+|                      5 |
++------------------------+
+1 row in set (0.002 sec)
+
+--------------
+START TRANSACTION
+--------------
+
+Query OK, 0 rows affected (0.003 sec)
+
+--------------
+UPDATE vaccine
+SET doses_available = doses_available - 1
+WHERE vaccine_id = 2 AND doses_available > 0
+--------------
+
+Query OK, 1 row affected (0.008 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+--------------
+SAVEPOINT after_stock_decrement
+--------------
+
+Query OK, 0 rows affected (0.009 sec)
+
+--------------
+INSERT INTO vaccination_record (pet_id, vaccine_id, vet_id, vaccination_date, notes)
+VALUES (5, 2, 3, '2026-11-19', 'Mistaken canine vaccine entry on cat')
+--------------
+
+Query OK, 1 row affected (0.008 sec)
+
+--------------
+SELECT vaccine_id, doses_available AS doses_before_sp_rollback FROM vaccine WHERE vaccine_id = 2
+--------------
+
++------------+--------------------------+
+| vaccine_id | doses_before_sp_rollback |
++------------+--------------------------+
+|          2 |                       13 |
++------------+--------------------------+
+1 row in set (0.005 sec)
+
+--------------
+SELECT COUNT(*) AS records_before_sp_rollback FROM vaccination_record
+--------------
+
++----------------------------+
+| records_before_sp_rollback |
++----------------------------+
+|                          6 |
++----------------------------+
+1 row in set (0.004 sec)
+
+--------------
+ROLLBACK TO SAVEPOINT after_stock_decrement
+--------------
+
+Query OK, 0 rows affected (0.010 sec)
+
+--------------
+SELECT vaccine_id, doses_available AS doses_after_sp_rollback FROM vaccine WHERE vaccine_id = 2
+--------------
+
++------------+-------------------------+
+| vaccine_id | doses_after_sp_rollback |
++------------+-------------------------+
+|          2 |                      13 |
++------------+-------------------------+
+1 row in set (0.004 sec)
+
+--------------
+SELECT COUNT(*) AS records_after_sp_rollback FROM vaccination_record
+--------------
+
++---------------------------+
+| records_after_sp_rollback |
++---------------------------+
+|                         5 |
++---------------------------+
+1 row in set (0.004 sec)
+
+--------------
+ROLLBACK
+--------------
+
+Query OK, 0 rows affected (0.012 sec)
+
+--------------
+SELECT vaccine_id, doses_available AS doses_after_full_rollback FROM vaccine WHERE vaccine_id = 2
+--------------
+
++------------+---------------------------+
+| vaccine_id | doses_after_full_rollback |
++------------+---------------------------+
+|          2 |                        14 |
++------------+---------------------------+
+1 row in set (0.004 sec)
+
+--------------
+SELECT COUNT(*) AS records_after_full_rollback FROM vaccination_record
+--------------
+
++-----------------------------+
+| records_after_full_rollback |
++-----------------------------+
+|                           5 |
++-----------------------------+
+1 row in set (0.008 sec)
+
+Bye
+
+=== Separate-Connection Verification After All 3 Scenarios ===
++------------+---------------------+-----------------+
+| vaccine_id | vaccine_name        | doses_available |
++------------+---------------------+-----------------+
+|          1 | Anti-Rabies 1-Year  |              25 |
+|          2 | 5-in-1 DHPPiL (Dog) |              14 |
+|          3 | 4-in-1 FVRCP (Cat)  |              10 |
+|          4 | Bordetella Oral     |               7 |
++------------+---------------------+-----------------+
++--------+------------+--------+------------------+-------------------------------------------+
+| pet_id | vaccine_id | vet_id | vaccination_date | notes                                     |
++--------+------------+--------+------------------+-------------------------------------------+
+|      1 |          1 |      3 | 2026-10-05       | No adverse reaction observed              |
+|      1 |          2 |      3 | 2026-10-05       | Annual core booster administered          |
+|      3 |          1 |      3 | 2026-10-20       | Initial rabies immunization               |
+|      2 |          3 |      3 | 2026-11-10       | Booster completed during appointment #2   |
+|      4 |          4 |      3 | 2026-11-18       | Oral Bordetella dose committed atomically |
++--------+------------+--------+------------------+-------------------------------------------+
+

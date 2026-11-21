@@ -2,37 +2,18 @@
 
 Cumulative MySQL-backed Java/JDBC application for INFOMAN1 Finals Milestones F1–F5.
 
-## Prerequisites
-- JDK 21+ (verified on Java 25.0.1 LTS)
-- MySQL Server 8.0.16+ (verified on MySQL 9.7.2)
-- MySQL Connector/J (`mysql-connector-j-9.2.0.jar` placed in `app/lib/`)
+## Features
+- **F1 (Week 13):** Connected JDBC read views (`v_appointment_schedule`, `v_vaccine_inventory_usage`), parameterized status filtering, CLI + local HTTP read interface, secret-free `.env` configuration.
+- **F2 (Week 14):** Full persisted CRUD for **Owners** (`/api/owners`, `/api/owners/{id}`) and **Pets** (`/api/pets`, `/api/pets/{id}`) with PK locate-before-modify, affected-row checks, and FK-preserving `409 Conflict` delete policies; plus atomic multi-record **Vaccination Administration** (`POST /api/vaccinations/administer`) using a single-connection JDBC transaction (`setAutoCommit(false)` + `SELECT ... FOR UPDATE` + conditional stock decrement + `vaccination_record` insert + `commit()`/`rollback()`).
 
-## Setup
-1. Initialize the database using the Week 13 SQL scripts in order:
-   ```powershell
-   mysql -h 127.0.0.1 -P 3307 -u root -p -e "CREATE DATABASE IF NOT EXISTS vetclinic_final;"
-   Get-Content -Raw week13/schema.sql | mysql -h 127.0.0.1 -P 3307 -u root -p -D vetclinic_final
-   Get-Content -Raw week13/seed.sql   | mysql -h 127.0.0.1 -P 3307 -u root -p -D vetclinic_final
-   Get-Content -Raw week13/views.sql  | mysql -h 127.0.0.1 -P 3307 -u root -p -D vetclinic_final
-   ```
-2. Copy `app/.env.example` to `app/.env` and set your local MySQL credentials (`app/.env` is excluded by `.gitignore`).
-3. Download MySQL Connector/J into `app/lib/mysql-connector-j-9.2.0.jar`:
-   ```powershell
-   Invoke-WebRequest -Uri "https://repo1.maven.org/maven2/com/mysql/mysql-connector-j/9.2.0/mysql-connector-j-9.2.0.jar" -OutFile "app/lib/mysql-connector-j-9.2.0.jar"
-   ```
-4. Compile:
+## Setup & Run
+1. Build database from `week13/schema.sql`, `week13/seed.sql`, and `week13/views.sql`.
+2. Copy `app/.env.example` to `app/.env` and set your local `vetclinic_app` password (`app/.env` is excluded by `.gitignore`).
+3. Download MySQL Connector/J (`app/lib/mysql-connector-j-9.2.0.jar`).
+4. Compile and start:
    ```powershell
    New-Item -ItemType Directory -Path app/build -Force | Out-Null
    javac -d app/build app/src/VetClinicApp.java
-   ```
-5. Run CLI read verification or start the local web read interface:
-   ```powershell
-   # CLI read mode (prints live rows from v_appointment_schedule and v_vaccine_inventory_usage)
-   java -cp "app/build;app/lib/mysql-connector-j-9.2.0.jar" VetClinicApp --cli
-
-   # Filtered CLI read using a PreparedStatement bound parameter
-   java -cp "app/build;app/lib/mysql-connector-j-9.2.0.jar" VetClinicApp --cli --status=SCHEDULED
-
-   # Local HTTP read interface at http://127.0.0.1:8085
    java -cp "app/build;app/lib/mysql-connector-j-9.2.0.jar" VetClinicApp
    ```
+5. Open `http://127.0.0.1:8085/` in a browser (or run `--cli` for terminal verification).

@@ -1,6 +1,7 @@
 # Local secrets and build artifacts (never commit credentials)
 app/.env
 .env
+*.local.sql
 app/build/
 app/lib/*.jar
 *.class

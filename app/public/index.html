@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VetClinic Final Project — F1 Connected Read Interface</title>
+  <style>
+    body { font-family: "Segoe UI", system-ui, sans-serif; background: #0f172a; color: #e2e8f0; margin: 0; padding: 2rem; }
+    main { max-width: 1100px; margin: 0 auto; }
+    h1 { margin-bottom: 0.25rem; color: #38bdf8; }
+    p.sub { color: #94a3b8; margin-top: 0; }
+    .toolbar { display: flex; gap: 0.75rem; align-items: center; margin: 1.25rem 0; }
+    select, button { background: #1e293b; color: #f8fafc; border: 1px solid #334155; padding: 0.45rem 0.75rem; border-radius: 6px; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 2rem; background: #1e293b; border-radius: 8px; overflow: hidden; }
+    th, td { padding: 0.65rem 0.85rem; text-align: left; border-bottom: 1px solid #334155; font-size: 0.92rem; }
+    th { background: #0b1220; color: #93c5fd; }
+    .error { color: #fca5a5; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Veterinary Clinic — Connected Database Read View (F1)</h1>
+    <p class="sub">Browser calls local Java/JDBC backend API; MySQL credentials remain server-side only.</p>
+
+    <div class="toolbar">
+      <label for="statusFilter">Filter Appointment Status:</label>
+      <select id="statusFilter">
+        <option value="ALL">ALL</option>
+        <option value="SCHEDULED">SCHEDULED</option>
+        <option value="COMPLETED">COMPLETED</option>
+        <option value="CANCELLED">CANCELLED</option>
+      </select>
+      <button id="refreshBtn" type="button">Refresh</button>
+    </div>
+
+    <div id="errorBox" class="error"></div>
+
+    <h2>Appointment Schedule (<code>v_appointment_schedule</code>)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th><th>Date</th><th>Status</th><th>Pet</th><th>Owner</th><th>Veterinarian</th><th>Reason</th><th>Fee</th>
+        </tr>
+      </thead>
+      <tbody id="appointmentsBody"></tbody>
+    </table>
+
+    <h2>Vaccine Inventory &amp; Usage (<code>v_vaccine_inventory_usage</code>)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th><th>Vaccine Name</th><th>Unit Fee</th><th>Available Doses</th><th>Administered</th>
+        </tr>
+      </thead>
+      <tbody id="vaccinesBody"></tbody>
+    </table>
+  </main>
+
+  <script>
+    async function loadData() {
+      const status = document.getElementById("statusFilter").value;
+      const errBox = document.getElementById("errorBox");
+      errBox.textContent = "";
+      try {
+        const [apptRes, vacRes] = await Promise.all([
+          fetch(`/api/appointments?status=${encodeURIComponent(status)}`),
+          fetch("/api/vaccines")
+        ]);
+        const appts = await apptRes.json();
+        const vacs = await vacRes.json();
+        if (!apptRes.ok) throw new Error(appts.error || "Failed to load appointments");
+        if (!vacRes.ok) throw new Error(vacs.error || "Failed to load vaccines");
+
+        document.getElementById("appointmentsBody").innerHTML = appts.map(r => `
+          <tr>
+            <td>${r.appointment_id}</td>
+            <td>${r.appointment_date}</td>
+            <td>${r.status}</td>
+            <td>${r.pet_name} (${r.species})</td>
+            <td>${r.owner_name}</td>
+            <td>${r.vet_name}</td>
+            <td>${r.reason_for_visit}</td>
+            <td>${r.consultation_fee}</td>
+          </tr>`).join("");
+
+        document.getElementById("vaccinesBody").innerHTML = vacs.map(r => `
+          <tr>
+            <td>${r.vaccine_id}</td>
+            <td>${r.vaccine_name}</td>
+            <td>${r.unit_fee}</td>
+            <td>${r.doses_available}</td>
+            <td>${r.doses_administered}</td>
+          </tr>`).join("");
+      } catch (err) {
+        errBox.textContent = err.message;
+      }
+    }
+
+    document.getElementById("statusFilter").addEventListener("change", loadData);
+    document.getElementById("refreshBtn").addEventListener("click", loadData);
+    loadData();
+  </script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+﻿=== BEFORE STATE (Separate MySQL Connection) ===
++------------+--------------------+-----------------+
+| vaccine_id | vaccine_name       | doses_available |
++------------+--------------------+-----------------+
+|          1 | Anti-Rabies 1-Year |              25 |
+|          3 | 4-in-1 FVRCP (Cat) |              10 |
++------------+--------------------+-----------------+
++--------------------+
+| total_vacc_records |
++--------------------+
+|                  5 |
++--------------------+
+
+=== FAILURE TEST A: Invalid pet_id=999 after vaccine_id=3 stock decrement (FK ERROR 1452 -> ROLLBACK) ===
+{"status":400,"error":"Invalid pet_id or vet_id foreign key. Rolled back stock decrement."}
+HTTP 400
+
+=== FAILURE TEST B: Duplicate PK (1, 1, 2026-10-05) after vaccine_id=1 stock decrement (PK ERROR 1062 -> ROLLBACK) ===
+{"status":409,"error":"Duplicate vaccination record for same pet, vaccine, and date. Rolled back stock decrement."}
+HTTP 409
+
+=== AFTER STATE (Separate MySQL Connection — ZERO Partial Persistence) ===
++------------+--------------------+-----------------+
+| vaccine_id | vaccine_name       | doses_available |
++------------+--------------------+-----------------+
+|          1 | Anti-Rabies 1-Year |              25 |
+|          3 | 4-in-1 FVRCP (Cat) |              10 |
++------------+--------------------+-----------------+
++--------------------+
+| total_vacc_records |
++--------------------+
+|                  5 |
++--------------------+

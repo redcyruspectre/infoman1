@@ -1,0 +1,58 @@
+﻿=== BEFORE STATE (MySQL owner table) ===
++----------+------------+------------+--------------+------------------------------+
+| owner_id | first_name | last_name  | phone_number | email                        |
++----------+------------+------------+--------------+------------------------------+
+|        1 | Maria      | Santos     | 09171234501  | maria.santos@example.com     |
+|        2 | Carlos     | Mendoza    | 09182345602  | carlos.mendoza@example.com   |
+|        3 | Elena      | Reyes      | 09193456703  | elena.reyes@example.com      |
+|        4 | Paolo      | Villanueva | 09204567804  | paolo.villanueva@example.com |
++----------+------------+------------+--------------+------------------------------+
+
+=== 1. CREATE Owner (POST /api/owners) ===
+{"owner_id":5,"first_name":"Liza","last_name":"Gomez","phone_number":"09215556605","email":"liza.gomez@example.com"}
+HTTP 201
+
+=== 2. READ Owner Detail (GET /api/owners/5) & MySQL Check ===
+{"owner_id":5,"first_name":"Liza","last_name":"Gomez","phone_number":"09215556605","email":"liza.gomez@example.com"}
+HTTP 200
++----------+------------+-----------+--------------+------------------------+
+| owner_id | first_name | last_name | phone_number | email                  |
++----------+------------+-----------+--------------+------------------------+
+|        5 | Liza       | Gomez     | 09215556605  | liza.gomez@example.com |
++----------+------------+-----------+--------------+------------------------+
+
+=== 3. UPDATE Owner #5 (PUT /api/owners/5) & MySQL Check ===
+{"owner_id":5,"first_name":"Liza","last_name":"Gomez-Tan","phone_number":"09215556699","email":"liza.gomez@example.com"}
+HTTP 200
++----------+------------+-----------+--------------+------------------------+
+| owner_id | first_name | last_name | phone_number | email                  |
++----------+------------+-----------+--------------+------------------------+
+|        5 | Liza       | Gomez-Tan | 09215556699  | liza.gomez@example.com |
++----------+------------+-----------+--------------+------------------------+
+
+=== 4. INVALID INPUTS (missing field 400, duplicate email 409, missing ID 404) ===
+[Missing email]
+{"status":400,"error":"first_name, last_name, phone_number, and email are required."}
+HTTP 400
+[Duplicate email]
+{"status":409,"error":"Duplicate unique value: phone_number or email already exists."}
+HTTP 409
+[Missing ID 999]
+{"status":404,"error":"Owner #999 not found."}
+HTTP 404
+
+=== 5. DELETE POLICY: Referenced Owner #1 Blocked (409 Conflict) ===
+{"status":409,"error":"Cannot delete owner #1: owner is still referenced by existing pets."}
+HTTP 409
+
+=== 6. DELETE Unreferenced Owner #5 (200 OK) & Final MySQL Check ===
+{"deleted":true,"owner_id":5}
+HTTP 200
++----------+------------+------------+--------------+------------------------------+
+| owner_id | first_name | last_name  | phone_number | email                        |
++----------+------------+------------+--------------+------------------------------+
+|        1 | Maria      | Santos     | 09171234501  | maria.santos@example.com     |
+|        2 | Carlos     | Mendoza    | 09182345602  | carlos.mendoza@example.com   |
+|        3 | Elena      | Reyes      | 09193456703  | elena.reyes@example.com      |
+|        4 | Paolo      | Villanueva | 09204567804  | paolo.villanueva@example.com |
++----------+------------+------------+--------------+------------------------------+

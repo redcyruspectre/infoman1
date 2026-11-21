@@ -1,0 +1,39 @@
+﻿=== BEFORE STATE (Separate MySQL Connection) ===
++------------+-----------------+-----------------+
+| vaccine_id | vaccine_name    | doses_available |
++------------+-----------------+-----------------+
+|          4 | Bordetella Oral |               8 |
++------------+-----------------+-----------------+
++--------+------------+--------+------------------+-----------------------------------------+
+| pet_id | vaccine_id | vet_id | vaccination_date | notes                                   |
++--------+------------+--------+------------------+-----------------------------------------+
+|      1 |          1 |      3 | 2026-10-05       | No adverse reaction observed            |
+|      1 |          2 |      3 | 2026-10-05       | Annual core booster administered        |
+|      3 |          1 |      3 | 2026-10-20       | Initial rabies immunization             |
+|      2 |          3 |      3 | 2026-11-10       | Booster completed during appointment #2 |
++--------+------------+--------+------------------+-----------------------------------------+
+
+=== APPLICATION ATOMIC WORKFLOW (POST /api/vaccinations/administer) ===
+{"committed":true,"pet_id":5,"vaccine_id":4,"vaccine_name":"Bordetella Oral","vet_id":3,"vaccination_date":"2026-11-22","doses_before":8,"doses_after":7}
+HTTP 201
+
+=== AFTER STATE (Separate MySQL Connection — Both Tables Updated Atomically) ===
++------------+-----------------+-----------------+
+| vaccine_id | vaccine_name    | doses_available |
++------------+-----------------+-----------------+
+|          4 | Bordetella Oral |               7 |
++------------+-----------------+-----------------+
++--------+------------+--------+------------------+---------------------------------------------+
+| pet_id | vaccine_id | vet_id | vaccination_date | notes                                       |
++--------+------------+--------+------------------+---------------------------------------------+
+|      1 |          1 |      3 | 2026-10-05       | No adverse reaction observed                |
+|      1 |          2 |      3 | 2026-10-05       | Annual core booster administered            |
+|      3 |          1 |      3 | 2026-10-20       | Initial rabies immunization                 |
+|      2 |          3 |      3 | 2026-11-10       | Booster completed during appointment #2     |
+|      5 |          4 |      3 | 2026-11-22       | Committed via VetClinicApp JDBC transaction |
++--------+------------+--------+------------------+---------------------------------------------+
++------------+-----------------+----------+-----------------+--------------------+
+| vaccine_id | vaccine_name    | unit_fee | doses_available | doses_administered |
++------------+-----------------+----------+-----------------+--------------------+
+|          4 | Bordetella Oral |   450.00 |               7 |                  1 |
++------------+-----------------+----------+-----------------+--------------------+

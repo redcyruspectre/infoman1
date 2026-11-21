@@ -1,0 +1,60 @@
+﻿=== BEFORE STATE (MySQL pet table) ===
++--------+----------+----------+---------+-----+
+| pet_id | owner_id | pet_name | species | age |
++--------+----------+----------+---------+-----+
+|      1 |        1 | Bantay   | Dog     |   5 |
+|      2 |        1 | Muning   | Cat     |   3 |
+|      3 |        2 | Rocky    | Dog     |   2 |
+|      4 |        3 | Snowball | Rabbit  |   1 |
+|      5 |        4 | Luna     | Cat     |   4 |
++--------+----------+----------+---------+-----+
+
+=== 1. CREATE Pet (POST /api/pets) ===
+{"pet_id":6,"owner_id":2,"owner_name":"Carlos Mendoza","pet_name":"Choco","species":"Dog","age":3}
+HTTP 201
+
+=== 2. READ Pet Detail (GET /api/pets/6) & MySQL Check ===
+{"pet_id":6,"owner_id":2,"owner_name":"Carlos Mendoza","pet_name":"Choco","species":"Dog","age":3}
+HTTP 200
++--------+----------+----------+---------+-----+
+| pet_id | owner_id | pet_name | species | age |
++--------+----------+----------+---------+-----+
+|      6 |        2 | Choco    | Dog     |   3 |
++--------+----------+----------+---------+-----+
+
+=== 3. UPDATE Pet #6 (PUT /api/pets/6) & MySQL Check ===
+{"pet_id":6,"owner_id":2,"owner_name":"Carlos Mendoza","pet_name":"Choco Jr.","species":"Dog","age":4}
+HTTP 200
++--------+----------+-----------+---------+-----+
+| pet_id | owner_id | pet_name  | species | age |
++--------+----------+-----------+---------+-----+
+|      6 |        2 | Choco Jr. | Dog     |   4 |
++--------+----------+-----------+---------+-----+
+
+=== 4. INVALID INPUTS (invalid owner_id 999, age > 40, missing ID 999) ===
+[Invalid FK owner_id=999]
+{"status":400,"error":"Invalid owner_id: referenced owner does not exist."}
+HTTP 400
+[Invalid age=99]
+{"status":400,"error":"Pet age must be between 0 and 40."}
+HTTP 400
+[Missing ID 999]
+{"status":404,"error":"Pet #999 not found."}
+HTTP 404
+
+=== 5. DELETE POLICY: Referenced Pet #1 Blocked (409 Conflict) ===
+{"status":409,"error":"Cannot delete pet #1: pet has existing appointments or vaccination records."}
+HTTP 409
+
+=== 6. DELETE Unreferenced Pet #6 (200 OK) & Final MySQL Check ===
+{"deleted":true,"pet_id":6}
+HTTP 200
++--------+----------+----------+---------+-----+
+| pet_id | owner_id | pet_name | species | age |
++--------+----------+----------+---------+-----+
+|      1 |        1 | Bantay   | Dog     |   5 |
+|      2 |        1 | Muning   | Cat     |   3 |
+|      3 |        2 | Rocky    | Dog     |   2 |
+|      4 |        3 | Snowball | Rabbit  |   1 |
+|      5 |        4 | Luna     | Cat     |   4 |
++--------+----------+----------+---------+-----+

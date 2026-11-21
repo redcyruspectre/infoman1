@@ -1,0 +1,71 @@
+﻿--------------
+-- 04_view_update_limits.sql: Prove non-updatable aggregate/multi-table view limits (run with --force)
+--------------
+
+Query OK, 0 rows affected (0.006 sec)
+
+--------------
+START TRANSACTION
+--------------
+
+Query OK, 0 rows affected (0.005 sec)
+
+--------------
+-- U1: UPDATE on GROUP BY aggregate view fails -> ERROR 1288
+--------------
+
+Query OK, 0 rows affected (0.004 sec)
+
+--------------
+UPDATE v_vaccine_inventory_usage
+SET doses_available = 20
+WHERE vaccine_id = 1
+--------------
+
+ERROR 1288 (HY000) at line 5: The target table v_vaccine_inventory_usage of the UPDATE is not updatable
+--------------
+-- U2: INSERT into multi-table join view fails -> ERROR 1471 / 1394
+--------------
+
+Query OK, 0 rows affected (0.003 sec)
+
+--------------
+INSERT INTO v_appointment_schedule (appointment_id, status, pet_name, owner_name, vet_name, consultation_fee)
+VALUES (99, 'SCHEDULED', 'TestPet', 'Test Owner', 'Dr. Test', 500.00)
+--------------
+
+ERROR 1348 (HY000) at line 10: Column 'owner_name' is not updatable
+--------------
+-- U3: Correct pattern — UPDATE the base table directly, then read the updated view
+--------------
+
+Query OK, 0 rows affected (0.004 sec)
+
+--------------
+UPDATE vaccine SET doses_available = 24 WHERE vaccine_id = 1
+--------------
+
+Query OK, 1 row affected (0.014 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+--------------
+SELECT vaccine_id, vaccine_name, doses_available, doses_administered
+FROM v_vaccine_inventory_usage
+WHERE vaccine_id = 1
+--------------
+
++------------+--------------------+-----------------+--------------------+
+| vaccine_id | vaccine_name       | doses_available | doses_administered |
++------------+--------------------+-----------------+--------------------+
+|          1 | Anti-Rabies 1-Year |              24 |                  2 |
++------------+--------------------+-----------------+--------------------+
+1 row in set (0.037 sec)
+
+--------------
+ROLLBACK
+--------------
+
+Query OK, 0 rows affected (0.030 sec)
+
+Bye
+

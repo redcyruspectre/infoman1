@@ -1,0 +1,79 @@
+﻿--------------
+-- 03_rejected_inputs.sql: Deliberate constraint violation tests (run with --force in disposable test DB)
+--------------
+
+Query OK, 0 rows affected (0.005 sec)
+
+--------------
+-- T1: Duplicate UNIQUE owner email -> ERROR 1062
+--------------
+
+Query OK, 0 rows affected (0.002 sec)
+
+--------------
+INSERT INTO owner (first_name, last_name, phone_number, email)
+VALUES ('Test', 'Duplicate', '09998887777', 'maria.santos@example.com')
+--------------
+
+ERROR 1062 (23000) at line 4: Duplicate entry 'maria.santos@example.com' for key 'owner.uq_owner_email'
+--------------
+-- T2: Duplicate UNIQUE veterinarian license_no -> ERROR 1062
+--------------
+
+Query OK, 0 rows affected (0.004 sec)
+
+--------------
+INSERT INTO veterinarian (first_name, last_name, license_no, specialization)
+VALUES ('Test', 'Vet', 'PRC-VET-2019-011', 'Dentistry')
+--------------
+
+ERROR 1062 (23000) at line 8: Duplicate entry 'PRC-VET-2019-011' for key 'veterinarian.uq_vet_license'
+--------------
+-- T3: Invalid FOREIGN KEY owner_id = 999 on pet -> ERROR 1452
+--------------
+
+Query OK, 0 rows affected (0.006 sec)
+
+--------------
+INSERT INTO pet (owner_id, pet_name, species, age)
+VALUES (999, 'GhostPet', 'Dog', 3)
+--------------
+
+ERROR 1452 (23000) at line 12: Cannot add or update a child row: a foreign key constraint fails (`vetclinic_f1_test`.`pet`, CONSTRAINT `fk_pet_owner` FOREIGN KEY (`owner_id`) REFERENCES `owner` (`owner_id`))
+--------------
+-- T4: Deleting parent owner with linked pets blocked by FK -> ERROR 1451
+--------------
+
+Query OK, 0 rows affected (0.004 sec)
+
+--------------
+DELETE FROM owner WHERE owner_id = 1
+--------------
+
+ERROR 1451 (23000) at line 16: Cannot delete or update a parent row: a foreign key constraint fails (`vetclinic_f1_test`.`pet`, CONSTRAINT `fk_pet_owner` FOREIGN KEY (`owner_id`) REFERENCES `owner` (`owner_id`))
+--------------
+-- T5: Negative vaccine stock violates CHECK (doses_available >= 0) -> ERROR 3819
+--------------
+
+Query OK, 0 rows affected (0.006 sec)
+
+--------------
+INSERT INTO vaccine (vaccine_name, unit_fee, doses_available)
+VALUES ('Invalid Stock Vaccine', 200.00, -5)
+--------------
+
+ERROR 3819 (HY000) at line 19: Check constraint 'chk_vaccine_doses' is violated.
+--------------
+-- T6: Invalid appointment status violates CHECK -> ERROR 3819
+--------------
+
+Query OK, 0 rows affected (0.003 sec)
+
+--------------
+INSERT INTO appointment (pet_id, vet_id, appointment_date, reason_for_visit, consultation_fee, status)
+VALUES (1, 1, '2026-11-20 10:00:00', 'Invalid status test', 500.00, 'PENDING')
+--------------
+
+ERROR 3819 (HY000) at line 23: Check constraint 'chk_appointment_status' is violated.
+Bye
+

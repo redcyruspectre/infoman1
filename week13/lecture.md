@@ -20,7 +20,7 @@
 
 | Existing Artifact / Capability | Status | File Reference | Gaps & F1 Repair Plan |
 |---|---|---|---|
-| Conceptual/logical Veterinary Clinic ERD (`owner`, `pet`, `veterinarian`, `appointment`, `vaccination_record`) | **Incomplete** | `week3/answers.md`, `week3/erd_diagram.png` | Lacked `vaccine` inventory entity, `email`/`license_no` unique rules, `status`/`consultation_fee`, and `CHECK` guardrails. Updated in `week13/evidence/erd_diagram.png`. |
+| Conceptual/logical Veterinary Clinic ERD (`owner`, `pet`, `veterinarian`, `appointment`, `vaccination_record`) | **Incomplete** | `week3/answers.md`, `week3/erd_diagram.png` | Lacked `vaccine` inventory entity, `email`/`license_no` unique rules, `status`/`consultation_fee`, and `CHECK` guardrails. Updated in `week13/erd.png`. |
 | Base DDL script for 5 tables | **Incomplete** | `week4/vetclinic.sql` | Included `CREATE DATABASE` inline and lacked `InnoDB` enforcement notes, `UNIQUE` keys, `DEFAULT` values, and `CHECK` constraints. Rebuilt cleanly in `week13/schema.sql` without unconditional `DROP DATABASE`. |
 | Basic single-table `SELECT` queries | **Working** | `week5/queries.sql` | Validated early reads on `pet` and `appointment`, but had no reusable SQL views or deterministic standalone `seed.sql`. Added `week13/seed.sql` and `week13/views.sql`. |
 | Reusable join-based reporting views (`v_appointment_schedule`, `v_vaccine_inventory_usage`) | **Missing** | — | Built and verified live in `week13/views.sql` with before/after base-table update proof. |
@@ -31,9 +31,9 @@
 
 ## 2. Relational Design Reasoning (ERD, Dependencies & Normalization)
 
-![VetClinic Final Project Logical ERD](evidence/erd_diagram.png)
+![VetClinic Final Project Logical ERD](erd.png)
 
-*(Editable diagram source: [erd_diagram.drawio](evidence/erd_diagram.drawio))*
+*(Editable diagram source: [erd.drawio](erd.drawio))*
 
 ### Entities, Cardinality & Nullability
 - **`owner` (1) → `pet` (0..*):** One owner may register zero or more pets; every pet requires exactly one owner (`pet.owner_id NOT NULL`). Non-identifying relationship.
@@ -67,20 +67,23 @@ A standard SQL view (`CREATE VIEW`) stores only a named `SELECT` query definitio
 1. **`v_appointment_schedule`:** Joins `appointment`, `pet`, `owner`, and `veterinarian` using explicit column lists and clean aliases (`owner_name`, `owner_phone`, `vet_name`) so clinic receptionists and the Java app can read a complete schedule without duplicating join logic.
 2. **`v_vaccine_inventory_usage`:** Uses `vaccine LEFT JOIN vaccination_record` with `GROUP BY vac.vaccine_id, vac.vaccine_name, vac.unit_fee, vac.doses_available` to compute `COUNT(vr.pet_id) AS doses_administered`. Using `LEFT JOIN` keeps unused stock (`Bordetella Oral`, `0` administered) visible. When querying this view with `WHERE doses_available > 0 HAVING doses_administered >= 1`, `WHERE` filters base/projected rows before post-grouping conditions, whereas `HAVING` filters grouped aggregate results (returning `Anti-Rabies 1-Year` [2], `5-in-1 DHPPiL` [1], and `4-in-1 FVRCP` [1] while excluding `Bordetella Oral` [0]).
 
-### Live View Behavior Proof (`evidence/view_before_after.txt`)
-In disposable test database `vetclinic_f1_test`:
-1. Querying `v_appointment_schedule` showed `appointment_id = 3` (`Rocky`, `Carlos Mendoza`, `Dr. Miguel Bautista`) with `status = 'SCHEDULED'`.
-2. Executing `UPDATE appointment SET status = 'COMPLETED' WHERE appointment_id = 3;` on the base table—**without recreating or altering the view**—immediately changed `v_appointment_schedule` to show `status = 'COMPLETED'` on the very next `SELECT`.
+### Live View Behavior Proof (`evidence/02_view_before_after.txt`)
+In disposable test database `vetclinic_f1_test` (wrapped in `START TRANSACTION ... ROLLBACK` so the test is repeatable):
+1. Querying `v_appointment_schedule` showed `appointment_id = 3` (`Rocky`, `Carlos Mendoza`, `Dr. Miguel Bautista`) with `status = 'SCHEDULED'`, and `v_vaccine_inventory_usage` showed `Anti-Rabies 1-Year` with `2` doses administered.
+2. Executing `UPDATE appointment SET status = 'COMPLETED' WHERE appointment_id = 3;` and inserting a test `vaccination_record` for `Snowball` (`vaccine_id = 1`)—**without recreating either view**—immediately changed `v_appointment_schedule` to `COMPLETED` and incremented `Anti-Rabies 1-Year` `doses_administered` from `2` to `3` on the very next `SELECT`.
 
-### Update Limitations & Security Boundary Note
-Multi-table join views (`v_appointment_schedule`) and aggregate `GROUP BY` views (`v_vaccine_inventory_usage`) cannot be treated as general-purpose writable tables (`GROUP BY` views are strictly non-updatable in MySQL). All `INSERT`, `UPDATE`, and `DELETE` workflows therefore target the normalized base tables directly. In addition, a view is not automatically a security boundary on its own—its `SQL SECURITY DEFINER/INVOKER` attribute and the caller's underlying privileges control access, which will be formally hardened with `GRANT`/`REVOKE` in Week 15 (F3).
+### Update Limitations (`evidence/04_view_update_limits.txt`) & Security Boundary Note
+Multi-table join views (`v_appointment_schedule`) and aggregate `GROUP BY` views (`v_vaccine_inventory_usage`) cannot be treated as general-purpose writable tables. Testing direct view writes live on MySQL `9.7.2` confirmed:
+- `UPDATE v_vaccine_inventory_usage SET doses_available = 20 WHERE vaccine_id = 1;` failed with **`ERROR 1288 (HY000): The target table v_vaccine_inventory_usage of the UPDATE is not updatable`** because `GROUP BY` views are non-updatable.
+- `INSERT INTO v_appointment_schedule (...)` failed with **`ERROR 1348 (HY000): Column 'owner_name' is not updatable`** because computed `CONCAT` columns cannot be written back to base tables.
+- Updating the base table (`UPDATE vaccine SET doses_available = 24 WHERE vaccine_id = 1;`) succeeded and immediately appeared as `24` in `v_vaccine_inventory_usage`. All CRUD operations therefore target the normalized base tables directly. In addition, a view is not automatically a security boundary on its own—its `SQL SECURITY DEFINER/INVOKER` attribute and caller privileges govern access, which will be formally hardened with `GRANT`/`REVOKE` in Week 15 (F3).
 
 ---
 
 ## 4. Application Integration, Driver Role & Secret Handling
 
 ### End-to-End Application Read Trace
-Tracing a real filtered read (`GET /api/appointments?status=COMPLETED`, verified in `evidence/app_read_verification.txt`):
+Tracing a real filtered read (`GET /api/appointments?status=COMPLETED`, verified in `evidence/05_sql_side.txt` and `evidence/06_app_api_response.json`):
 1. **Interface (`app/public/index.html`):** User selects `COMPLETED` in the status dropdown; browser JavaScript calls `fetch('/api/appointments?status=COMPLETED')`. The browser holds zero database credentials.
 2. **Backend Handler (`app/src/VetClinicApp.java`):** Java's `HttpServer` receives the request, extracts `status = "COMPLETED"`, and calls `queryAppointments(cfg, "COMPLETED")`.
 3. **JDBC Driver (`mysql-connector-j-9.2.0.jar`):** `DriverManager.getConnection(...)` opens a TCP connection to `127.0.0.1:3307/vetclinic_final` as `vetclinic_app` using values loaded from local gitignored `app/.env` (or OS environment variables). Unlike an ORM that hides SQL generation, JDBC directly prepares `SELECT ... FROM v_appointment_schedule WHERE status = ? ORDER BY appointment_id` and binds parameter `1` via `stmt.setString(1, "COMPLETED")`, preventing SQL injection.
@@ -91,4 +94,4 @@ Tracing a real filtered read (`GET /api/appointments?status=COMPLETED`, verified
 Committing database passwords, `.env` files, or JDBC URLs containing credentials permanently exposes them in Git history to anyone with repository access. To prevent secret leaks, `.gitignore` explicitly excludes `app/.env`, `app/.env.example` contains only `DB_PASSWORD=CHANGE_ME` placeholders, the app connects using a dedicated scoped account (`vetclinic_app`) rather than `root`, and browser JavaScript never touches MySQL directly.
 
 ### Diagnosed Connection Issue (Guide 4 Diagnostic Order)
-Following the diagnostic chain (`server running -> host/port reachable -> database exists -> credentials accepted -> tables exist -> query/mapping correct`), I tested a credential mismatch by running `VetClinicApp --cli` with an overridden invalid password (`DB_PASSWORD=WRONG_PASS_TEST`, recorded in `evidence/app_read_verification.txt`). Because steps 1–3 succeeded (MySQL `9.7.2` reachable on `127.0.0.1:3307`, `vetclinic_final` present), the failure isolated cleanly at step 4 (`credentials accepted`): MySQL returned `SQLState=28000, ErrorCode=1045`, and `VetClinicApp.safeDbError()` reported only the SQLState/ErrorCode and remediation hint without leaking the password or full JDBC connection string.
+Following the diagnostic chain (`server running -> host/port reachable -> database exists -> credentials accepted -> tables exist -> query/mapping correct`), I tested a credential mismatch by running `VetClinicApp --cli` with an overridden invalid password (`DB_PASSWORD=WRONG_PASS_TEST`, recorded in `evidence/07_app_cli_and_error.txt`). Because steps 1–3 succeeded (MySQL `9.7.2` reachable on `127.0.0.1:3307`, `vetclinic_final` present), the failure isolated cleanly at step 4 (`credentials accepted`): MySQL returned `SQLState=28000, ErrorCode=1045`, and `VetClinicApp.safeDbError()` reported only the SQLState/ErrorCode and remediation hint without leaking the password or full JDBC connection string.

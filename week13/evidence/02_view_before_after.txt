@@ -1,0 +1,160 @@
+﻿--------------
+-- 02_view_before_after.sql: Prove views read live base-table data (repeatable via ROLLBACK)
+--------------
+
+Query OK, 0 rows affected (0.006 sec)
+
+--------------
+START TRANSACTION
+--------------
+
+Query OK, 0 rows affected (0.047 sec)
+
+--------------
+-- BEFORE: appointment_id = 3 is SCHEDULED; Anti-Rabies has 2 doses administered
+--------------
+
+Query OK, 0 rows affected (0.005 sec)
+
+--------------
+SELECT appointment_id, status, pet_name, owner_name, vet_name, consultation_fee
+FROM v_appointment_schedule
+ORDER BY appointment_id
+--------------
+
++----------------+-----------+----------+------------------+---------------------+------------------+
+| appointment_id | status    | pet_name | owner_name       | vet_name            | consultation_fee |
++----------------+-----------+----------+------------------+---------------------+------------------+
+|              1 | COMPLETED | Bantay   | Maria Santos     | Dr. Hannah Cruz     |           500.00 |
+|              2 | COMPLETED | Muning   | Maria Santos     | Dr. Clara Navarro   |           450.00 |
+|              3 | SCHEDULED | Rocky    | Carlos Mendoza   | Dr. Miguel Bautista |           750.00 |
+|              4 | SCHEDULED | Snowball | Elena Reyes      | Dr. Hannah Cruz     |           500.00 |
+|              5 | SCHEDULED | Luna     | Paolo Villanueva | Dr. Clara Navarro   |           550.00 |
++----------------+-----------+----------+------------------+---------------------+------------------+
+5 rows in set (0.038 sec)
+
+--------------
+SELECT vaccine_id, vaccine_name, doses_available, doses_administered
+FROM v_vaccine_inventory_usage
+ORDER BY vaccine_id
+--------------
+
++------------+---------------------+-----------------+--------------------+
+| vaccine_id | vaccine_name        | doses_available | doses_administered |
++------------+---------------------+-----------------+--------------------+
+|          1 | Anti-Rabies 1-Year  |              25 |                  2 |
+|          2 | 5-in-1 DHPPiL (Dog) |              14 |                  1 |
+|          3 | 4-in-1 FVRCP (Cat)  |              10 |                  1 |
+|          4 | Bordetella Oral     |               8 |                  0 |
++------------+---------------------+-----------------+--------------------+
+4 rows in set (0.020 sec)
+
+--------------
+-- Modify base tables directly (views are NOT recreated)
+--------------
+
+Query OK, 0 rows affected (0.003 sec)
+
+--------------
+UPDATE appointment SET status = 'COMPLETED' WHERE appointment_id = 3
+--------------
+
+Query OK, 1 row affected (0.009 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+--------------
+INSERT INTO vaccination_record (pet_id, vaccine_id, vet_id, vaccination_date, notes)
+VALUES (4, 1, 3, '2026-11-15', 'Live view verification test')
+--------------
+
+Query OK, 1 row affected (0.018 sec)
+
+--------------
+-- AFTER: views immediately reflect updated base-table rows
+--------------
+
+Query OK, 0 rows affected (0.004 sec)
+
+--------------
+SELECT appointment_id, status, pet_name, owner_name, vet_name, consultation_fee
+FROM v_appointment_schedule
+ORDER BY appointment_id
+--------------
+
++----------------+-----------+----------+------------------+---------------------+------------------+
+| appointment_id | status    | pet_name | owner_name       | vet_name            | consultation_fee |
++----------------+-----------+----------+------------------+---------------------+------------------+
+|              1 | COMPLETED | Bantay   | Maria Santos     | Dr. Hannah Cruz     |           500.00 |
+|              2 | COMPLETED | Muning   | Maria Santos     | Dr. Clara Navarro   |           450.00 |
+|              3 | COMPLETED | Rocky    | Carlos Mendoza   | Dr. Miguel Bautista |           750.00 |
+|              4 | SCHEDULED | Snowball | Elena Reyes      | Dr. Hannah Cruz     |           500.00 |
+|              5 | SCHEDULED | Luna     | Paolo Villanueva | Dr. Clara Navarro   |           550.00 |
++----------------+-----------+----------+------------------+---------------------+------------------+
+5 rows in set (0.015 sec)
+
+--------------
+SELECT vaccine_id, vaccine_name, doses_available, doses_administered
+FROM v_vaccine_inventory_usage
+ORDER BY vaccine_id
+--------------
+
++------------+---------------------+-----------------+--------------------+
+| vaccine_id | vaccine_name        | doses_available | doses_administered |
++------------+---------------------+-----------------+--------------------+
+|          1 | Anti-Rabies 1-Year  |              25 |                  3 |
+|          2 | 5-in-1 DHPPiL (Dog) |              14 |                  1 |
+|          3 | 4-in-1 FVRCP (Cat)  |              10 |                  1 |
+|          4 | Bordetella Oral     |               8 |                  0 |
++------------+---------------------+-----------------+--------------------+
+4 rows in set (0.015 sec)
+
+--------------
+-- Aggregate view filter demo: WHERE vs HAVING
+--------------
+
+Query OK, 0 rows affected (0.003 sec)
+
+--------------
+SELECT vaccine_name, doses_available, doses_administered
+FROM v_vaccine_inventory_usage
+WHERE doses_available > 0
+HAVING doses_administered >= 1
+ORDER BY doses_administered DESC
+--------------
+
++---------------------+-----------------+--------------------+
+| vaccine_name        | doses_available | doses_administered |
++---------------------+-----------------+--------------------+
+| Anti-Rabies 1-Year  |              25 |                  3 |
+| 5-in-1 DHPPiL (Dog) |              14 |                  1 |
+| 4-in-1 FVRCP (Cat)  |              10 |                  1 |
++---------------------+-----------------+--------------------+
+3 rows in set (0.012 sec)
+
+--------------
+ROLLBACK
+--------------
+
+Query OK, 0 rows affected (0.022 sec)
+
+--------------
+-- Confirm base state restored
+--------------
+
+Query OK, 0 rows affected (0.005 sec)
+
+--------------
+SELECT appointment_id, status, pet_name
+FROM v_appointment_schedule
+WHERE appointment_id = 3
+--------------
+
++----------------+-----------+----------+
+| appointment_id | status    | pet_name |
++----------------+-----------+----------+
+|              3 | SCHEDULED | Rocky    |
++----------------+-----------+----------+
+1 row in set (0.024 sec)
+
+Bye
+

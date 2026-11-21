@@ -1,0 +1,64 @@
+﻿--------------
+-- INFOMAN1 Week 13 (F1): Read-Only SQL Comparison Queries
+--------------
+
+Query OK, 0 rows affected (0.006 sec)
+
+--------------
+-- Run against vetclinic_final to compare directly with VetClinicApp outputs.
+--------------
+
+Query OK, 0 rows affected (0.003 sec)
+
+--------------
+SELECT appointment_id, appointment_date, status, pet_name, species,
+       owner_name, owner_phone, vet_name, specialization,
+       reason_for_visit, consultation_fee
+FROM v_appointment_schedule
+ORDER BY appointment_id
+--------------
+
++----------------+---------------------+-----------+----------+---------+------------------+-------------+---------------------+----------------------------------+--------------------------------+------------------+
+| appointment_id | appointment_date    | status    | pet_name | species | owner_name       | owner_phone | vet_name            | specialization                   | reason_for_visit               | consultation_fee |
++----------------+---------------------+-----------+----------+---------+------------------+-------------+---------------------+----------------------------------+--------------------------------+------------------+
+|              1 | 2026-11-10 09:00:00 | COMPLETED | Bantay   | Dog     | Maria Santos     | 09171234501 | Dr. Hannah Cruz     | Small Animal Internal Medicine   | Annual physical checkup        |           500.00 |
+|              2 | 2026-11-10 10:30:00 | COMPLETED | Muning   | Cat     | Maria Santos     | 09171234501 | Dr. Clara Navarro   | Preventive Care and Immunization | Feline vaccination booster     |           450.00 |
+|              3 | 2026-11-12 14:00:00 | SCHEDULED | Rocky    | Dog     | Carlos Mendoza   | 09182345602 | Dr. Miguel Bautista | Veterinary Surgery               | Right paw sprain evaluation    |           750.00 |
+|              4 | 2026-11-13 11:00:00 | SCHEDULED | Snowball | Rabbit  | Elena Reyes      | 09193456703 | Dr. Hannah Cruz     | Small Animal Internal Medicine   | Dietary and dental examination |           500.00 |
+|              5 | 2026-11-14 15:30:00 | SCHEDULED | Luna     | Cat     | Paolo Villanueva | 09204567804 | Dr. Clara Navarro   | Preventive Care and Immunization | Skin allergy follow-up         |           550.00 |
++----------------+---------------------+-----------+----------+---------+------------------+-------------+---------------------+----------------------------------+--------------------------------+------------------+
+5 rows in set (0.029 sec)
+
+--------------
+SELECT appointment_id, appointment_date, status, pet_name, owner_name, vet_name, consultation_fee
+FROM v_appointment_schedule
+WHERE status = 'COMPLETED'
+ORDER BY appointment_id
+--------------
+
++----------------+---------------------+-----------+----------+--------------+-------------------+------------------+
+| appointment_id | appointment_date    | status    | pet_name | owner_name   | vet_name          | consultation_fee |
++----------------+---------------------+-----------+----------+--------------+-------------------+------------------+
+|              1 | 2026-11-10 09:00:00 | COMPLETED | Bantay   | Maria Santos | Dr. Hannah Cruz   |           500.00 |
+|              2 | 2026-11-10 10:30:00 | COMPLETED | Muning   | Maria Santos | Dr. Clara Navarro |           450.00 |
++----------------+---------------------+-----------+----------+--------------+-------------------+------------------+
+2 rows in set (0.011 sec)
+
+--------------
+SELECT vaccine_id, vaccine_name, unit_fee, doses_available, doses_administered
+FROM v_vaccine_inventory_usage
+ORDER BY vaccine_id
+--------------
+
++------------+---------------------+----------+-----------------+--------------------+
+| vaccine_id | vaccine_name        | unit_fee | doses_available | doses_administered |
++------------+---------------------+----------+-----------------+--------------------+
+|          1 | Anti-Rabies 1-Year  |   350.00 |              25 |                  2 |
+|          2 | 5-in-1 DHPPiL (Dog) |   650.00 |              14 |                  1 |
+|          3 | 4-in-1 FVRCP (Cat)  |   600.00 |              10 |                  1 |
+|          4 | Bordetella Oral     |   450.00 |               8 |                  0 |
++------------+---------------------+----------+-----------------+--------------------+
+4 rows in set (0.013 sec)
+
+Bye
+

@@ -1,0 +1,24 @@
+﻿=== Test 1: Duplicate UNIQUE email rejected (ERROR 1062) ===
+--------------
+INSERT INTO owner (first_name, last_name, phone_number, email) VALUES ('Test', 'Duplicate', '09998887777', 'maria.santos@example.com')
+--------------
+ERROR 1062 (23000) at line 1: Duplicate entry 'maria.santos@example.com' for key 'owner.uq_owner_email'
+
+=== Test 2: Duplicate UNIQUE veterinarian license rejected (ERROR 1062) ===
+--------------
+INSERT INTO veterinarian (first_name, last_name, license_no, specialization) VALUES ('Fake', 'Vet', 'PRC-VET-2019-011', 'Dentistry')
+--------------
+ERROR 1062 (23000) at line 1: Duplicate entry 'PRC-VET-2019-011' for key 'veterinarian.uq_vet_license'
+
+=== Test 3: Invalid FOREIGN KEY owner_id=999 rejected (ERROR 1452) ===
+--------------
+INSERT INTO pet (owner_id, pet_name, species, age) VALUES (999, 'GhostPet', 'Dog', 3)
+--------------
+ERROR 1452 (23000) at line 1: Cannot add or update a child row: a foreign key constraint fails (`vetclinic_f1_test`.`pet`, CONSTRAINT `fk_pet_owner` FOREIGN KEY (`owner_id`) REFERENCES `owner` (`owner_id`))
+
+=== Test 4: Negative CHECK vaccine doses_available=-5 rejected (ERROR 3819) ===
+--------------
+INSERT INTO vaccine (vaccine_name, unit_fee, doses_available) VALUES ('Invalid Vaccine', 200.00, -5)
+--------------
+ERROR 3819 (HY000) at line 1: Check constraint 'chk_vaccine_doses' is violated.
+

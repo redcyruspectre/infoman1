@@ -1,0 +1,51 @@
+﻿# Evidence 04: VetClinicApp runtime CRUD and atomic transaction under least-privilege vetclinic_app@127.0.0.1
+# App command: java -cp "app/build;app/lib/mysql-connector-j-9.2.0.jar" VetClinicApp (DB_USER=vetclinic_app, DB_NAME=vetclinic_f3_test, DB_PASSWORD=<REDACTED>, APP_PORT=8086)
+
+-- 1. GET /api/appointments (reads approved view v_appointment_schedule)
+[{"appointment_id":1,"appointment_date":"2026-11-10 09:00:00","status":"COMPLETED","pet_name":"Bantay","species":"Dog","owner_name":"Maria Santos","owner_phone":"09171234501","vet_name":"Dr. Hannah Cruz","specialization":"Small Animal Internal Medicine","reason_for_visit":"Annual physical checkup","consultation_fee":"500.00"},{"appointment_id":2,"appointment_date":"2026-11-10 10:30:00","status":"COMPLETED","pet_name":"Muning","species":"Cat","owner_name":"Maria Santos","owner_phone":"09171234501","vet_name":"Dr. Clara Navarro","specialization":"Preventive Care and Immunization","reason_for_visit":"Feline vaccination booster","consultation_fee":"450.00"},{"appointment_id":3,"appointment_date":"2026-11-12 14:00:00","status":"SCHEDULED","pet_name":"Rocky","species":"Dog","owner_name":"Carlos Mendoza","owner_phone":"09182345602","vet_name":"Dr. Miguel Bautista","specialization":"Veterinary Surgery","reason_for_visit":"Right paw sprain evaluation","consultation_fee":"750.00"},{"appointment_id":4,"appointment_date":"2026-11-13 11:00:00","status":"SCHEDULED","pet_name":"Snowball","species":"Rabbit","owner_name":"Elena Reyes","owner_phone":"09193456703","vet_name":"Dr. Hannah Cruz","specialization":"Small Animal Internal Medicine","reason_for_visit":"Dietary and dental examination","consultation_fee":"500.00"},{"appointment_id":5,"appointment_date":"2026-11-14 15:30:00","status":"SCHEDULED","pet_name":"Luna","species":"Cat","owner_name":"Paolo Villanueva","owner_phone":"09204567804","vet_name":"Dr. Clara Navarro","specialization":"Preventive Care and Immunization","reason_for_visit":"Skin allergy follow-up","consultation_fee":"550.00"}]
+HTTP 200
+
+-- 2. GET /api/vaccines (reads approved view v_vaccine_inventory_usage)
+[{"vaccine_id":1,"vaccine_name":"Anti-Rabies 1-Year","unit_fee":"350.00","doses_available":25,"doses_administered":2},{"vaccine_id":2,"vaccine_name":"5-in-1 DHPPiL (Dog)","unit_fee":"650.00","doses_available":14,"doses_administered":1},{"vaccine_id":3,"vaccine_name":"4-in-1 FVRCP (Cat)","unit_fee":"600.00","doses_available":10,"doses_administered":1},{"vaccine_id":4,"vaccine_name":"Bordetella Oral","unit_fee":"450.00","doses_available":8,"doses_administered":0}]
+HTTP 200
+
+-- 3. Owners CRUD: POST -> GET -> PUT
+POST /api/owners:
+{"owner_id":5,"first_name":"Marco","last_name":"Diaz","phone_number":"0917-555-9001","email":"marco.diaz@example.com"}
+HTTP 201
+GET /api/owners/5:
+{"owner_id":5,"first_name":"Marco","last_name":"Diaz","phone_number":"0917-555-9001","email":"marco.diaz@example.com"}
+HTTP 200
+PUT /api/owners/5:
+{"owner_id":5,"first_name":"Marco","last_name":"Diaz-Updated","phone_number":"0917-555-9001","email":"marco.diaz@example.com"}
+HTTP 200
+
+-- 4. Pets CRUD: POST -> PUT -> DELETE (then DELETE Owner #5)
+POST /api/pets:
+{"pet_id":6,"owner_id":5,"owner_name":"Marco Diaz-Updated","pet_name":"Milo","species":"Dog","age":3}
+HTTP 201
+PUT /api/pets/6:
+{"pet_id":6,"owner_id":5,"owner_name":"Marco Diaz-Updated","pet_name":"Milo","species":"Dog","age":4}
+HTTP 200
+DELETE /api/pets/6:
+{"deleted":true,"pet_id":6}
+HTTP 200
+DELETE /api/owners/5:
+{"deleted":true,"owner_id":5}
+HTTP 200
+
+-- 5. Atomic F2 Transaction: POST /api/vaccinations/administer (vaccine SELECT/UPDATE + vaccination_record INSERT)
+{"committed":true,"pet_id":5,"vaccine_id":4,"vaccine_name":"Bordetella Oral","vet_id":3,"vaccination_date":"2026-11-21","doses_before":8,"doses_after":7}
+HTTP 201
+
+-- 6. Separate-connection MySQL verification of committed atomic transaction
++------------+-----------------+-----------------+
+| vaccine_id | vaccine_name    | doses_available |
++------------+-----------------+-----------------+
+|          4 | Bordetella Oral |               7 |
++------------+-----------------+-----------------+
++--------+------------+--------+------------------+----------------------------+
+| pet_id | vaccine_id | vet_id | vaccination_date | notes                      |
++--------+------------+--------+------------------+----------------------------+
+|      5 |          4 |      3 | 2026-11-21       | F3 least-privilege tx test |
++--------+------------+--------+------------------+----------------------------+

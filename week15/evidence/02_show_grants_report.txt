@@ -1,0 +1,14 @@
+﻿# Evidence 02: Report account identity and effective grants (fresh session as vetclinic_report@127.0.0.1)
+# Command: mysql -h 127.0.0.1 -P 3307 -u vetclinic_report -p vetclinic_final (password supplied via local env, redacted)
+
++----------------+----------------------------+----------------------------+-----------------+
+| server_version | client_identity            | matched_account            | active_db       |
++----------------+----------------------------+----------------------------+-----------------+
+| 9.7.2          | vetclinic_report@localhost | vetclinic_report@127.0.0.1 | vetclinic_final |
++----------------+----------------------------+----------------------------+-----------------+
++----------------------------------------------------------------------------------------------+
+| Grants for vetclinic_report@127.0.0.1                                                        |
++----------------------------------------------------------------------------------------------+
+| GRANT USAGE ON *.* TO `vetclinic_report`@`127.0.0.1`                                         |
+| GRANT SELECT ON `vetclinic_final`.`v_appointment_schedule` TO `vetclinic_report`@`127.0.0.1` |
++----------------------------------------------------------------------------------------------+

@@ -1,0 +1,17 @@
+﻿# Evidence 06: Report user reads approved view v_appointment_schedule (fresh session as vetclinic_report@127.0.0.1)
+# Command: mysql -h 127.0.0.1 -P 3307 -u vetclinic_report -p vetclinic_final
+
++----------------------------+----------------------------+-----------------+
+| client_identity            | matched_account            | active_db       |
++----------------------------+----------------------------+-----------------+
+| vetclinic_report@localhost | vetclinic_report@127.0.0.1 | vetclinic_final |
++----------------------------+----------------------------+-----------------+
++----------------+-----------+----------+------------------+---------------------+------------------+
+| appointment_id | status    | pet_name | owner_name       | vet_name            | consultation_fee |
++----------------+-----------+----------+------------------+---------------------+------------------+
+|              1 | COMPLETED | Bantay   | Maria Santos     | Dr. Hannah Cruz     |           500.00 |
+|              2 | COMPLETED | Muning   | Maria Santos     | Dr. Clara Navarro   |           450.00 |
+|              3 | SCHEDULED | Rocky    | Carlos Mendoza   | Dr. Miguel Bautista |           750.00 |
+|              4 | SCHEDULED | Snowball | Elena Reyes      | Dr. Hannah Cruz     |           500.00 |
+|              5 | SCHEDULED | Luna     | Paolo Villanueva | Dr. Clara Navarro   |           550.00 |
++----------------+-----------+----------+------------------+---------------------+------------------+

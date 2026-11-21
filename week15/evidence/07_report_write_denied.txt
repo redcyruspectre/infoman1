@@ -1,0 +1,17 @@
+﻿# Evidence 07: Report user denied base-table INSERT and base-table SELECT (fresh session as vetclinic_report@127.0.0.1)
+# Command: mysql -h 127.0.0.1 -P 3307 -u vetclinic_report -p vetclinic_final
+
+-- 1. Verify active restricted session
++----------------------------+----------------------------+-----------------+
+| client_identity            | matched_account            | active_db       |
++----------------------------+----------------------------+-----------------+
+| vetclinic_report@localhost | vetclinic_report@127.0.0.1 | vetclinic_final |
++----------------------------+----------------------------+-----------------+
+
+-- 2. Attempt unauthorized INSERT into base table pet (expected: ERROR 1142)
+mysql> INSERT INTO pet (owner_id, pet_name, species, age) VALUES (1, 'BlockedPet', 'Dog', 2);
+ERROR 1142 (42000) at line 1: INSERT command denied to user 'vetclinic_report'@'localhost' for table 'pet'
+
+-- 3. Attempt unauthorized direct SELECT on base table owner (expected: ERROR 1142; only DEFINER view is granted)
+mysql> SELECT owner_id, first_name, last_name, email FROM owner LIMIT 2;
+ERROR 1142 (42000) at line 1: SELECT command denied to user 'vetclinic_report'@'localhost' for table 'owner'

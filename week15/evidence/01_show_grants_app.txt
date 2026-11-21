@@ -1,0 +1,20 @@
+﻿# Evidence 01: Runtime account identity and effective grants (fresh session as vetclinic_app@127.0.0.1)
+# Command: mysql -h 127.0.0.1 -P 3307 -u vetclinic_app -p vetclinic_final (password supplied via local env, redacted)
+
++----------------+-------------------------+-------------------------+-----------------+
+| server_version | client_identity         | matched_account         | active_db       |
++----------------+-------------------------+-------------------------+-----------------+
+| 9.7.2          | vetclinic_app@localhost | vetclinic_app@127.0.0.1 | vetclinic_final |
++----------------+-------------------------+-------------------------+-----------------+
++--------------------------------------------------------------------------------------------------+
+| Grants for vetclinic_app@127.0.0.1                                                               |
++--------------------------------------------------------------------------------------------------+
+| GRANT USAGE ON *.* TO `vetclinic_app`@`127.0.0.1`                                                |
+| GRANT SELECT, INSERT, UPDATE, DELETE ON `vetclinic_final`.`owner` TO `vetclinic_app`@`127.0.0.1` |
+| GRANT SELECT, INSERT, UPDATE, DELETE ON `vetclinic_final`.`pet` TO `vetclinic_app`@`127.0.0.1`   |
+| GRANT SELECT ON `vetclinic_final`.`v_appointment_schedule` TO `vetclinic_app`@`127.0.0.1`        |
+| GRANT SELECT ON `vetclinic_final`.`v_vaccine_inventory_usage` TO `vetclinic_app`@`127.0.0.1`     |
+| GRANT SELECT, INSERT ON `vetclinic_final`.`vaccination_record` TO `vetclinic_app`@`127.0.0.1`    |
+| GRANT SELECT, UPDATE ON `vetclinic_final`.`vaccine` TO `vetclinic_app`@`127.0.0.1`               |
+| GRANT SELECT ON `vetclinic_final`.`veterinarian` TO `vetclinic_app`@`127.0.0.1`                  |
++--------------------------------------------------------------------------------------------------+

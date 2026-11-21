@@ -1,0 +1,19 @@
+﻿# Evidence 03: View security metadata and SHOW CREATE VIEW definitions (vetclinic_final)
+# Command: mysql -h 127.0.0.1 -P 3307 -u root -p --commands vetclinic_final
+
++---------------------------+----------------+---------------+
+| TABLE_NAME                | DEFINER        | SECURITY_TYPE |
++---------------------------+----------------+---------------+
+| v_appointment_schedule    | root@localhost | DEFINER       |
+| v_vaccine_inventory_usage | root@localhost | DEFINER       |
++---------------------------+----------------+---------------+
+*************************** 1. row ***************************
+                View: v_appointment_schedule
+         Create View: CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `v_appointment_schedule` AS select `a`.`appointment_id` AS `appointment_id`,`a`.`appointment_date` AS `appointment_date`,`a`.`status` AS `status`,`p`.`pet_name` AS `pet_name`,`p`.`species` AS `species`,concat(`o`.`first_name`,' ',`o`.`last_name`) AS `owner_name`,`o`.`phone_number` AS `owner_phone`,concat('Dr. ',`v`.`first_name`,' ',`v`.`last_name`) AS `vet_name`,`v`.`specialization` AS `specialization`,`a`.`reason_for_visit` AS `reason_for_visit`,`a`.`consultation_fee` AS `consultation_fee` from (((`appointment` `a` join `pet` `p` on((`p`.`pet_id` = `a`.`pet_id`))) join `owner` `o` on((`o`.`owner_id` = `p`.`owner_id`))) join `veterinarian` `v` on((`v`.`vet_id` = `a`.`vet_id`)))
+character_set_client: cp850
+collation_connection: cp850_general_ci
+*************************** 1. row ***************************
+                View: v_vaccine_inventory_usage
+         Create View: CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `v_vaccine_inventory_usage` AS select `vac`.`vaccine_id` AS `vaccine_id`,`vac`.`vaccine_name` AS `vaccine_name`,`vac`.`unit_fee` AS `unit_fee`,`vac`.`doses_available` AS `doses_available`,count(`vr`.`pet_id`) AS `doses_administered` from (`vaccine` `vac` left join `vaccination_record` `vr` on((`vr`.`vaccine_id` = `vac`.`vaccine_id`))) group by `vac`.`vaccine_id`,`vac`.`vaccine_name`,`vac`.`unit_fee`,`vac`.`doses_available`
+character_set_client: cp850
+collation_connection: cp850_general_ci

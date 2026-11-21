@@ -1,0 +1,28 @@
+﻿# Evidence 05: Runtime account denied unauthorized DDL and unneeded DML (disposable DB vetclinic_f3_test)
+# Command: mysql -h 127.0.0.1 -P 3307 -u vetclinic_app -p vetclinic_f3_test (non-destructive test DB)
+
+-- 1. Confirm active restricted runtime session
++-------------------------+-------------------------+-------------------+
+| client_identity         | matched_account         | active_db         |
++-------------------------+-------------------------+-------------------+
+| vetclinic_app@localhost | vetclinic_app@127.0.0.1 | vetclinic_f3_test |
++-------------------------+-------------------------+-------------------+
+
+-- 2. Attempt unauthorized DDL CREATE TABLE (expected: ERROR 1142)
+mysql> CREATE TABLE zz_denied_test (id INT PRIMARY KEY);
+ERROR 1142 (42000) at line 1: CREATE command denied to user 'vetclinic_app'@'localhost' for table 'zz_denied_test'
+
+-- 3. Verify table was not created (checked via information_schema)
++-----------------------+
+| zz_denied_test_exists |
++-----------------------+
+|                     0 |
++-----------------------+
+
+-- 4. Attempt unneeded DELETE on clinical history vaccination_record (expected: ERROR 1142)
+mysql> DELETE FROM vaccination_record WHERE pet_id = 1 AND vaccine_id = 1;
+ERROR 1142 (42000) at line 1: DELETE command denied to user 'vetclinic_app'@'localhost' for table 'vaccination_record'
+
+-- 5. Attempt unneeded INSERT into read-only lookup table veterinarian (expected: ERROR 1142)
+mysql> INSERT INTO veterinarian (first_name, last_name, license_no, specialization) VALUES ('Blocked', 'Vet', 'PRC-99999', 'General');
+ERROR 1142 (42000) at line 1: INSERT command denied to user 'vetclinic_app'@'localhost' for table 'veterinarian'

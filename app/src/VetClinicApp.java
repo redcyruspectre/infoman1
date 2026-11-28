@@ -14,6 +14,8 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -199,14 +201,25 @@ public class VetClinicApp {
         String tail = path.substring(prefix.length());
         if (tail.isEmpty() || tail.contains("/")) return null;
         try {
-            return Integer.parseInt(tail);
+            int parsed = Integer.parseInt(tail);
+            return parsed > 0 ? parsed : null;
         } catch (NumberFormatException ex) {
             return null;
         }
     }
 
+    private static boolean hasInvalidPathId(String path, String prefix) {
+        return path.startsWith(prefix) && !path.substring(prefix.length()).isEmpty() && parsePathId(path, prefix) == null;
+    }
+
     private static boolean isBlank(String s) {
         return s == null || s.trim().isEmpty();
+    }
+
+    private static boolean isValidEmail(String s) {
+        if (isBlank(s)) return false;
+        String t = s.trim();
+        return t.length() <= 120 && t.matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
     }
 
     // ---------- Read Views (F1) ----------
@@ -325,6 +338,10 @@ public class VetClinicApp {
     private static void handleOwners(HttpExchange exchange, Map<String, String> cfg) throws IOException {
         String method = exchange.getRequestMethod();
         String path = exchange.getRequestURI().getPath();
+        if (hasInvalidPathId(path, "/api/owners/")) {
+            sendError(exchange, 400, "Invalid owner ID: must be a positive integer.");
+            return;
+        }
         Integer id = parsePathId(path, "/api/owners/");
 
         try {
@@ -349,6 +366,10 @@ public class VetClinicApp {
                 String email = body.get("email");
                 if (isBlank(fn) || isBlank(ln) || isBlank(phone) || isBlank(email)) {
                     sendError(exchange, 400, "first_name, last_name, phone_number, and email are required.");
+                    return;
+                }
+                if (!isValidEmail(email)) {
+                    sendError(exchange, 400, "Invalid email format: expected name@domain.tld.");
                     return;
                 }
                 String sql = "INSERT INTO owner (first_name, last_name, phone_number, email) VALUES (?, ?, ?, ?)";
@@ -382,6 +403,10 @@ public class VetClinicApp {
                 String email = body.get("email");
                 if (isBlank(fn) || isBlank(ln) || isBlank(phone) || isBlank(email)) {
                     sendError(exchange, 400, "first_name, last_name, phone_number, and email are required.");
+                    return;
+                }
+                if (!isValidEmail(email)) {
+                    sendError(exchange, 400, "Invalid email format: expected name@domain.tld.");
                     return;
                 }
                 String sql = "UPDATE owner SET first_name = ?, last_name = ?, phone_number = ?, email = ? WHERE owner_id = ?";
@@ -428,6 +453,8 @@ public class VetClinicApp {
                 sendError(exchange, 409, "Duplicate unique value: phone_number or email already exists.");
             } else if (ex.getErrorCode() == 1451) {
                 sendError(exchange, 409, "Cannot delete owner #" + id + ": owner is still referenced by existing pets.");
+            } else if (ex.getErrorCode() == 1406) {
+                sendError(exchange, 400, "Input value exceeds maximum column length for owner.");
             } else {
                 sendError(exchange, 500, safeDbError(ex));
             }
@@ -480,6 +507,10 @@ public class VetClinicApp {
     private static void handlePets(HttpExchange exchange, Map<String, String> cfg) throws IOException {
         String method = exchange.getRequestMethod();
         String path = exchange.getRequestURI().getPath();
+        if (hasInvalidPathId(path, "/api/pets/")) {
+            sendError(exchange, 400, "Invalid pet ID: must be a positive integer.");
+            return;
+        }
         Integer id = parsePathId(path, "/api/pets/");
 
         try {
@@ -609,6 +640,8 @@ public class VetClinicApp {
                 sendError(exchange, 409, "Cannot delete pet #" + id + ": pet has existing appointments or vaccination records.");
             } else if (ex.getErrorCode() == 3819) {
                 sendError(exchange, 400, "Database CHECK constraint violated for pet.");
+            } else if (ex.getErrorCode() == 1406) {
+                sendError(exchange, 400, "Input value exceeds maximum column length for pet.");
             } else {
                 sendError(exchange, 500, safeDbError(ex));
             }
@@ -645,6 +678,14 @@ public class VetClinicApp {
             sendError(exchange, 400, "pet_id, vaccine_id, and vet_id must be valid integers.");
             return;
         }
+        LocalDate parsedDate;
+        try {
+            parsedDate = LocalDate.parse(dateStr.trim());
+        } catch (DateTimeParseException ex) {
+            sendError(exchange, 400, "Invalid vaccination_date: expected valid YYYY-MM-DD date.");
+            return;
+        }
+        String normalizedDate = parsedDate.toString();
 
         try (Connection conn = openConnection(cfg)) {
             conn.setAutoCommit(false);
@@ -686,7 +727,7 @@ public class VetClinicApp {
                     insStmt.setInt(1, petId);
                     insStmt.setInt(2, vaccineId);
                     insStmt.setInt(3, vetId);
-                    insStmt.setString(4, dateStr.trim());
+                    insStmt.setString(4, normalizedDate);
                     if (isBlank(notes)) {
                         insStmt.setNull(5, java.sql.Types.VARCHAR);
                     } else {
@@ -709,7 +750,7 @@ public class VetClinicApp {
                 res.put("vaccine_id", vaccineId);
                 res.put("vaccine_name", vaccineName);
                 res.put("vet_id", vetId);
-                res.put("vaccination_date", dateStr.trim());
+                res.put("vaccination_date", normalizedDate);
                 res.put("doses_before", stockBefore);
                 res.put("doses_after", stockBefore - 1);
                 sendJson(exchange, 201, toJsonObject(res));
@@ -722,6 +763,8 @@ public class VetClinicApp {
                     sendError(exchange, 409, "Duplicate vaccination record for same pet, vaccine, and date. Rolled back stock decrement.");
                 } else if (ex.getErrorCode() == 1452) {
                     sendError(exchange, 400, "Invalid pet_id or vet_id foreign key. Rolled back stock decrement.");
+                } else if (ex.getErrorCode() == 1292) {
+                    sendError(exchange, 400, "Invalid vaccination_date value rejected by MySQL. Rolled back stock decrement.");
                 } else {
                     sendError(exchange, 500, safeDbError(ex) + " Transaction rolled back.");
                 }
@@ -833,6 +876,6 @@ public class VetClinicApp {
         server.createContext("/api/vaccinations/administer", exchange -> handleAdministerVaccination(exchange, cfg));
 
         server.start();
-        System.out.println("VetClinic F2 server running at http://127.0.0.1:" + port);
+        System.out.println("VetClinic server running at http://127.0.0.1:" + port);
     }
 }

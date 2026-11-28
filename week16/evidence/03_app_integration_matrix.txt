@@ -1,0 +1,162 @@
+﻿# Evidence 03: Live VetClinicApp Integration Suite (T1-T14) + Independent MySQL Verification
+# Runtime account: vetclinic_app@127.0.0.1 | Disposable DB: vetclinic_f4_test (fresh seed) | Port: 8087
+
+-- T1. Valid Create (Owner #5 & Pet #6) + independent MySQL SELECT
+POST /api/owners:
+{"owner_id":5,"first_name":"Lia","last_name":"Torres","phone_number":"0917-555-0401","email":"lia.torres@example.com"}
+HTTP 201
+POST /api/pets:
+{"pet_id":6,"owner_id":5,"owner_name":"Lia Torres","pet_name":"Kobe","species":"Dog","age":2}
+HTTP 201
++----------+------------+-----------+------------------------+
+| owner_id | first_name | last_name | email                  |
++----------+------------+-----------+------------------------+
+|        5 | Lia        | Torres    | lia.torres@example.com |
++----------+------------+-----------+------------------------+
++--------+----------+----------+---------+-----+
+| pet_id | owner_id | pet_name | species | age |
++--------+----------+----------+---------+-----+
+|      6 |        5 | Kobe     | Dog     |   2 |
++--------+----------+----------+---------+-----+
+
+-- T2. Detail Read (Owner #5 & Pet #6)
+GET /api/owners/5:
+{"owner_id":5,"first_name":"Lia","last_name":"Torres","phone_number":"0917-555-0401","email":"lia.torres@example.com"}
+HTTP 200
+GET /api/pets/6:
+{"pet_id":6,"owner_id":5,"owner_name":"Lia Torres","pet_name":"Kobe","species":"Dog","age":2}
+HTTP 200
+
+-- T3. Valid Update (Owner #5 & Pet #6) + independent MySQL SELECT
+PUT /api/owners/5:
+{"owner_id":5,"first_name":"Lia","last_name":"Torres-Cruz","phone_number":"0917-555-0401","email":"lia.torres@example.com"}
+HTTP 200
+PUT /api/pets/6:
+{"pet_id":6,"owner_id":5,"owner_name":"Lia Torres-Cruz","pet_name":"Kobe","species":"Dog","age":3}
+HTTP 200
++----------+-------------+
+| owner_id | last_name   |
++----------+-------------+
+|        5 | Torres-Cruz |
++----------+-------------+
++--------+-----+
+| pet_id | age |
++--------+-----+
+|      6 |   3 |
++--------+-----+
+
+-- T4. Valid Delete (Pet #6 then Owner #5) + independent MySQL SELECT
+DELETE /api/pets/6:
+{"deleted":true,"pet_id":6}
+HTTP 200
+DELETE /api/owners/5:
+{"deleted":true,"owner_id":5}
+HTTP 200
++-----------------+
+| remaining_owner |
++-----------------+
+|               0 |
++-----------------+
++---------------+
+| remaining_pet |
++---------------+
+|             0 |
++---------------+
+
+-- T5. Rejected Required / Range / Email / Date Inputs (all 400 Bad Request)
+POST /api/owners (blank first_name):
+{"status":400,"error":"first_name, last_name, phone_number, and email are required."}
+HTTP 400
+POST /api/owners (malformed email):
+{"status":400,"error":"Invalid email format: expected name@domain.tld."}
+HTTP 400
+POST /api/pets (age=99):
+{"status":400,"error":"Pet age must be between 0 and 40."}
+HTTP 400
+POST /api/vaccinations/administer (malformed date 2026-13-45):
+{"status":400,"error":"Invalid vaccination_date: expected valid YYYY-MM-DD date."}
+HTTP 400
+
+-- T6. Duplicate Unique Email (409 Conflict) + original row unchanged
+POST /api/owners (dup maria.santos@example.com):
+{"status":409,"error":"Duplicate unique value: phone_number or email already exists."}
+HTTP 409
++----------+------------+-----------+--------------------------+
+| owner_id | first_name | last_name | email                    |
++----------+------------+-----------+--------------------------+
+|        1 | Maria      | Santos    | maria.santos@example.com |
++----------+------------+-----------+--------------------------+
+
+-- T7. Invalid FK (400) & ON DELETE RESTRICT (409) + parent preserved
+POST /api/pets (owner_id=999):
+{"status":400,"error":"Invalid owner_id: referenced owner does not exist."}
+HTTP 400
+DELETE /api/owners/1 (has pets):
+{"status":409,"error":"Cannot delete owner #1: owner is still referenced by existing pets."}
+HTTP 409
++----------------------+
+| owner1_still_present |
++----------------------+
+|                    1 |
++----------------------+
+
+-- T8. Joined & Aggregate View Reports (5 appointments, 4 vaccines incl. 0-row Bordetella)
+GET /api/appointments:
+[{"appointment_id":1,"appointment_date":"2026-11-10 09:00:00","status":"COMPLETED","pet_name":"Bantay","species":"Dog","owner_name":"Maria Santos","owner_phone":"09171234501","vet_name":"Dr. Hannah Cruz","specialization":"Small Animal Internal Medicine","reason_for_visit":"Annual physical checkup","consultation_fee":"500.00"},{"appointment_id":2,"appointment_date":"2026-11-10 10:30:00","status":"COMPLETED","pet_name":"Muning","species":"Cat","owner_name":"Maria Santos","owner_phone":"09171234501","vet_name":"Dr. Clara Navarro","specialization":"Preventive Care and Immunization","reason_for_visit":"Feline vaccination booster","consultation_fee":"450.00"},{"appointment_id":3,"appointment_date":"2026-11-12 14:00:00","status":"SCHEDULED","pet_name":"Rocky","species":"Dog","owner_name":"Carlos Mendoza","owner_phone":"09182345602","vet_name":"Dr. Miguel Bautista","specialization":"Veterinary Surgery","reason_for_visit":"Right paw sprain evaluation","consultation_fee":"750.00"},{"appointment_id":4,"appointment_date":"2026-11-13 11:00:00","status":"SCHEDULED","pet_name":"Snowball","species":"Rabbit","owner_name":"Elena Reyes","owner_phone":"09193456703","vet_name":"Dr. Hannah Cruz","specialization":"Small Animal Internal Medicine","reason_for_visit":"Dietary and dental examination","consultation_fee":"500.00"},{"appointment_id":5,"appointment_date":"2026-11-14 15:30:00","status":"SCHEDULED","pet_name":"Luna","species":"Cat","owner_name":"Paolo Villanueva","owner_phone":"09204567804","vet_name":"Dr. Clara Navarro","specialization":"Preventive Care and Immunization","reason_for_visit":"Skin allergy follow-up","consultation_fee":"550.00"}]
+HTTP 200
+GET /api/vaccines:
+[{"vaccine_id":1,"vaccine_name":"Anti-Rabies 1-Year","unit_fee":"350.00","doses_available":25,"doses_administered":2},{"vaccine_id":2,"vaccine_name":"5-in-1 DHPPiL (Dog)","unit_fee":"650.00","doses_available":14,"doses_administered":1},{"vaccine_id":3,"vaccine_name":"4-in-1 FVRCP (Cat)","unit_fee":"600.00","doses_available":10,"doses_administered":1},{"vaccine_id":4,"vaccine_name":"Bordetella Oral","unit_fee":"450.00","doses_available":8,"doses_administered":0}]
+HTTP 200
+
+-- T9. Atomic Multi-Record Commit (Bordetella 8 -> 7 + record 4 -> 5) + independent MySQL check
+POST /api/vaccinations/administer:
+{"committed":true,"pet_id":5,"vaccine_id":4,"vaccine_name":"Bordetella Oral","vet_id":3,"vaccination_date":"2026-11-28","doses_before":8,"doses_after":7}
+HTTP 201
++------------+-----------------+-----------------+
+| vaccine_id | vaccine_name    | doses_available |
++------------+-----------------+-----------------+
+|          4 | Bordetella Oral |               7 |
++------------+-----------------+-----------------+
++--------------------+
+| total_vacc_records |
++--------------------+
+|                  5 |
++--------------------+
+
+-- T10. Atomic Post-Write Failure Rollback (invalid FK pet_id=999 & duplicate PK 3,1,2026-10-20) + independent MySQL check
+POST /api/vaccinations/administer (invalid pet_id=999):
+{"status":400,"error":"Invalid pet_id or vet_id foreign key. Rolled back stock decrement."}
+HTTP 400
+POST /api/vaccinations/administer (dup PK pet=3,vaccine=1,date=2026-10-20):
+{"status":409,"error":"Duplicate vaccination record for same pet, vaccine, and date. Rolled back stock decrement."}
+HTTP 409
++------------+--------------------+-----------------+
+| vaccine_id | vaccine_name       | doses_available |
++------------+--------------------+-----------------+
+|          1 | Anti-Rabies 1-Year |              25 |
+|          4 | Bordetella Oral    |               7 |
++------------+--------------------+-----------------+
++--------------------+
+| total_vacc_records |
++--------------------+
+|                  5 |
++--------------------+
+
+-- T13. Missing Record (404) & Non-Numeric Path ID (400)
+GET /api/owners/9999:
+{"status":404,"error":"Owner #9999 not found."}
+HTTP 404
+GET /api/owners/abc:
+{"status":400,"error":"Invalid owner ID: must be a positive integer."}
+HTTP 400
+GET /api/pets/abc:
+{"status":400,"error":"Invalid pet ID: must be a positive integer."}
+HTTP 400
+
+-- T14. Valid Empty Filter Result (status=CANCELLED -> []) vs Populated Filter (status=SCHEDULED -> 3 rows)
+GET /api/appointments?status=CANCELLED:
+[]
+HTTP 200
+GET /api/appointments?status=SCHEDULED:
+[{"appointment_id":3,"appointment_date":"2026-11-12 14:00:00","status":"SCHEDULED","pet_name":"Rocky","species":"Dog","owner_name":"Carlos Mendoza","owner_phone":"09182345602","vet_name":"Dr. Miguel Bautista","specialization":"Veterinary Surgery","reason_for_visit":"Right paw sprain evaluation","consultation_fee":"750.00"},{"appointment_id":4,"appointment_date":"2026-11-13 11:00:00","status":"SCHEDULED","pet_name":"Snowball","species":"Rabbit","owner_name":"Elena Reyes","owner_phone":"09193456703","vet_name":"Dr. Hannah Cruz","specialization":"Small Animal Internal Medicine","reason_for_visit":"Dietary and dental examination","consultation_fee":"500.00"},{"appointment_id":5,"appointment_date":"2026-11-14 15:30:00","status":"SCHEDULED","pet_name":"Luna","species":"Cat","owner_name":"Paolo Villanueva","owner_phone":"09204567804","vet_name":"Dr. Clara Navarro","specialization":"Preventive Care and Immunization","reason_for_visit":"Skin allergy follow-up","consultation_fee":"550.00"}]
+HTTP 200

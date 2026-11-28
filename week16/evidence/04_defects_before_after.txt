@@ -1,0 +1,38 @@
+﻿# Evidence 04: Defect Reproduction (Before Fix) & Retest (After Fix) on vetclinic_f4_test
+
+=== BEFORE FIX (pre-F4 VetClinicApp) ===
+
+-- Defect 1 repro: POST /api/vaccinations/administer with malformed date 2026-13-45
+{"status":500,"error":"Database operation failed (SQLState=22001, ErrorCode=1292). Check server reachability, database name, and local .env credentials. Transaction rolled back."}
+HTTP 500
+
+-- Defect 2a repro: GET /api/owners/abc (non-numeric ID)
+{"status":405,"error":"Method or path not supported."}
+HTTP 405
+
+-- Defect 2b repro: POST /api/owners with malformed email 'not-an-email'
+{"owner_id":5,"first_name":"Bad","last_name":"Email","phone_number":"0917-555-8888","email":"not-an-email"}
+HTTP 201
+
+=== AFTER FIX (F4 hardened VetClinicApp) ===
+
+-- Defect 1 retest: POST /api/vaccinations/administer with malformed date 2026-13-45 (expected HTTP 400, no lock/update)
+{"status":400,"error":"Invalid vaccination_date: expected valid YYYY-MM-DD date."}
+HTTP 400
+
+-- Defect 2a retest: GET /api/owners/abc and GET /api/pets/abc (expected HTTP 400)
+GET /api/owners/abc:
+{"status":400,"error":"Invalid owner ID: must be a positive integer."}
+HTTP 400
+GET /api/pets/abc:
+{"status":400,"error":"Invalid pet ID: must be a positive integer."}
+HTTP 400
+
+-- Defect 2b retest: POST /api/owners with malformed email 'not-an-email' (expected HTTP 400, 0 rows persisted)
+{"status":400,"error":"Invalid email format: expected name@domain.tld."}
+HTTP 400
++----------------+
+| bad_email_rows |
++----------------+
+|              0 |
++----------------+

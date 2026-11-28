@@ -1,0 +1,44 @@
+﻿# Evidence 02: MySQL Constraint Rejections & Least-Privilege Denials on disposable vetclinic_f4_test
+
+-- Active runtime identity check (vetclinic_app@127.0.0.1)
++-------------------------+-------------------------+-------------------+
+| client_identity         | matched_account         | active_db         |
++-------------------------+-------------------------+-------------------+
+| vetclinic_app@localhost | vetclinic_app@127.0.0.1 | vetclinic_f4_test |
++-------------------------+-------------------------+-------------------+
+
+-- 2A. UNIQUE violation uq_owner_email (expected ERROR 1062)
+ERROR 1062 (23000) at line 1: Duplicate entry 'maria.santos@example.com' for key 'owner.uq_owner_email'
+-- 2B. FOREIGN KEY invalid parent fk_pet_owner (expected ERROR 1452)
+ERROR 1452 (23000) at line 1: Cannot add or update a child row: a foreign key constraint fails (`vetclinic_f4_test`.`pet`, CONSTRAINT `fk_pet_owner` FOREIGN KEY (`owner_id`) REFERENCES `owner` (`owner_id`))
+-- 2C. FOREIGN KEY ON DELETE RESTRICT fk_pet_owner (expected ERROR 1451)
+ERROR 1451 (23000) at line 1: Cannot delete or update a parent row: a foreign key constraint fails (`vetclinic_f4_test`.`pet`, CONSTRAINT `fk_pet_owner` FOREIGN KEY (`owner_id`) REFERENCES `owner` (`owner_id`))
+-- 2D. CHECK constraint chk_pet_age age=99 (expected ERROR 3819)
+ERROR 3819 (HY000) at line 1: Check constraint 'chk_pet_age' is violated.
+-- 2E. CHECK constraint chk_vaccine_doses doses=-1 (expected ERROR 3819)
+ERROR 3819 (HY000) at line 1: Check constraint 'chk_vaccine_doses' is violated.
+
+-- T11. Runtime privilege denial: CREATE TABLE (expected ERROR 1142)
+ERROR 1142 (42000) at line 1: CREATE command denied to user 'vetclinic_app'@'localhost' for table 'zz_f4_denied'
+-- T11b. Runtime privilege denial: DELETE on vaccination_record (expected ERROR 1142)
+ERROR 1142 (42000) at line 1: DELETE command denied to user 'vetclinic_app'@'localhost' for table 'vaccination_record'
+
+-- T12a. Report user reads approved view v_appointment_schedule (expected 5 rows)
++----------------------------+----------------------------+-------------------+
+| client_identity            | matched_account            | active_db         |
++----------------------------+----------------------------+-------------------+
+| vetclinic_report@localhost | vetclinic_report@127.0.0.1 | vetclinic_f4_test |
++----------------------------+----------------------------+-------------------+
++----------------+-----------+----------+------------------+
+| appointment_id | status    | pet_name | owner_name       |
++----------------+-----------+----------+------------------+
+|              1 | COMPLETED | Bantay   | Maria Santos     |
+|              2 | COMPLETED | Muning   | Maria Santos     |
+|              3 | SCHEDULED | Rocky    | Carlos Mendoza   |
+|              4 | SCHEDULED | Snowball | Elena Reyes      |
+|              5 | SCHEDULED | Luna     | Paolo Villanueva |
++----------------+-----------+----------+------------------+
+-- T12b. Report user denied INSERT into pet (expected ERROR 1142)
+ERROR 1142 (42000) at line 1: INSERT command denied to user 'vetclinic_report'@'localhost' for table 'pet'
+-- T12c. Report user denied direct SELECT on base table owner (expected ERROR 1142)
+ERROR 1142 (42000) at line 1: SELECT command denied to user 'vetclinic_report'@'localhost' for table 'owner'

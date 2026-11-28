@@ -1,0 +1,73 @@
+﻿# Evidence 02: Live 6-Scenario UAT Against VetClinicApp Connected to Restore Target (vetclinic_f5_restore_check)
+# App env: DB_HOST=127.0.0.1, DB_PORT=3307, DB_NAME=vetclinic_f5_restore_check, DB_USER=vetclinic_restore_app, APP_PORT=8088 (password redacted)
+
+-- A1. Create & Read (Owner #6 + Pet #6)
+POST /api/owners:
+{"owner_id":6,"first_name":"Nora","last_name":"Aquino","phone_number":"0917-555-0501","email":"nora.aquino@example.com"}
+HTTP 201
+POST /api/pets:
+{"pet_id":6,"owner_id":6,"owner_name":"Nora Aquino","pet_name":"Biscuit","species":"Dog","age":3}
+HTTP 201
+GET /api/pets/6:
+{"pet_id":6,"owner_id":6,"owner_name":"Nora Aquino","pet_name":"Biscuit","species":"Dog","age":3}
+HTTP 200
+
+-- A2. Update (Pet #6 age 3 -> 4) + independent MySQL check
+PUT /api/pets/6:
+{"pet_id":6,"owner_id":6,"owner_name":"Nora Aquino","pet_name":"Biscuit","species":"Dog","age":4}
+HTTP 200
++--------+----------+-----+
+| pet_id | pet_name | age |
++--------+----------+-----+
+|      6 | Biscuit  |   4 |
++--------+----------+-----+
+
+-- A3. Deliberate Delete Policy (RESTRICT on Owner #1 -> 409; clean delete Pet #6 & Owner #6 -> 200)
+DELETE /api/owners/1:
+{"status":409,"error":"Cannot delete owner #1: owner is still referenced by existing pets."}
+HTTP 409
+DELETE /api/pets/6:
+{"deleted":true,"pet_id":6}
+HTTP 200
+DELETE /api/owners/6:
+{"deleted":true,"owner_id":6}
+HTTP 200
++---------------+
+| owner1_intact |
++---------------+
+|             1 |
++---------------+
++----------------------+
+| temp_owner_remaining |
++----------------------+
+|                    0 |
++----------------------+
+
+-- A4. Joined & Aggregate Reports on Restored Target
+GET /api/appointments?status=SCHEDULED:
+[{"appointment_id":3,"appointment_date":"2026-11-12 14:00:00","status":"SCHEDULED","pet_name":"Rocky","species":"Dog","owner_name":"Carlos Mendoza","owner_phone":"09182345602","vet_name":"Dr. Miguel Bautista","specialization":"Veterinary Surgery","reason_for_visit":"Right paw sprain evaluation","consultation_fee":"750.00"},{"appointment_id":4,"appointment_date":"2026-11-13 11:00:00","status":"SCHEDULED","pet_name":"Snowball","species":"Rabbit","owner_name":"Elena Reyes","owner_phone":"09193456703","vet_name":"Dr. Hannah Cruz","specialization":"Small Animal Internal Medicine","reason_for_visit":"Dietary and dental examination","consultation_fee":"500.00"},{"appointment_id":5,"appointment_date":"2026-11-14 15:30:00","status":"SCHEDULED","pet_name":"Luna","species":"Cat","owner_name":"Paolo Villanueva","owner_phone":"09204567804","vet_name":"Dr. Clara Navarro","specialization":"Preventive Care and Immunization","reason_for_visit":"Skin allergy follow-up","consultation_fee":"550.00"}]
+HTTP 200
+GET /api/vaccines:
+[{"vaccine_id":1,"vaccine_name":"Anti-Rabies 1-Year","unit_fee":"350.00","doses_available":25,"doses_administered":2},{"vaccine_id":2,"vaccine_name":"5-in-1 DHPPiL (Dog)","unit_fee":"650.00","doses_available":14,"doses_administered":1},{"vaccine_id":3,"vaccine_name":"4-in-1 FVRCP (Cat)","unit_fee":"600.00","doses_available":10,"doses_administered":1},{"vaccine_id":4,"vaccine_name":"Bordetella Oral","unit_fee":"450.00","doses_available":8,"doses_administered":0}]
+HTTP 200
+
+-- A5. Atomic Workflow Commit (Bordetella 8 -> 7) + Post-Write Failure Rollback (Rabies stays 25) + Source/Target Isolation
+POST /api/vaccinations/administer (valid):
+{"committed":true,"pet_id":5,"vaccine_id":4,"vaccine_name":"Bordetella Oral","vet_id":3,"vaccination_date":"2026-11-28","doses_before":8,"doses_after":7}
+HTTP 201
+POST /api/vaccinations/administer (invalid pet_id=999 -> rollback):
+{"status":400,"error":"Invalid pet_id or vet_id foreign key. Rolled back stock decrement."}
+HTTP 400
+POST /api/vaccinations/administer (bad date 2026-13-45 -> 400):
+{"status":400,"error":"Invalid vaccination_date: expected valid YYYY-MM-DD date."}
+HTTP 400
++-----------------------------------------+------------------+--------------+--------------+
+| db_role                                 | bordetella_doses | rabies_doses | vacc_records |
++-----------------------------------------+------------------+--------------+--------------+
+| vetclinic_f5_source (untouched)         |                8 |           25 |            4 |
+| vetclinic_f5_restore_check (app target) |                7 |           25 |            5 |
++-----------------------------------------+------------------+--------------+--------------+
+
+-- A6. Restricted Runtime Active After Restore (cross-checked with 01_restore_verification.txt)
+CREATE TABLE denied: ERROR 1142 (42000) at line 1: CREATE command denied to user 'vetclinic_restore_app'@'localhost' for table 'zz_restore_denied'
+DELETE vaccination_record denied: ERROR 1142 (42000) at line 1: DELETE command denied to user 'vetclinic_restore_app'@'localhost' for table 'vaccination_record'

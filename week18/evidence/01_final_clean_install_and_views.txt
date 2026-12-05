@@ -1,0 +1,61 @@
+﻿# Evidence 01: Final Release Clean Install, Live View Reflection, and SQL Savepoint Proof (week18/release/ -> vetclinic_final_audit)
+
++---------------+-----------------------+
+| mysql_version | active_db             |
++---------------+-----------------------+
+| 9.7.2         | vetclinic_final_audit |
++---------------+-----------------------+
++---------------------------------+------------+
+| Tables_in_vetclinic_final_audit | Table_type |
++---------------------------------+------------+
+| appointment                     | BASE TABLE |
+| owner                           | BASE TABLE |
+| pet                             | BASE TABLE |
+| v_appointment_schedule          | VIEW       |
+| v_vaccine_inventory_usage       | VIEW       |
+| vaccination_record              | BASE TABLE |
+| vaccine                         | BASE TABLE |
+| veterinarian                    | BASE TABLE |
++---------------------------------+------------+
++----------------+-----------+----------+------------------+---------------------+------------------+
+| appointment_id | status    | pet_name | owner_name       | vet_name            | consultation_fee |
++----------------+-----------+----------+------------------+---------------------+------------------+
+|              1 | COMPLETED | Bantay   | Maria Santos     | Dr. Hannah Cruz     |           500.00 |
+|              2 | COMPLETED | Muning   | Maria Santos     | Dr. Clara Navarro   |           450.00 |
+|              3 | SCHEDULED | Rocky    | Carlos Mendoza   | Dr. Miguel Bautista |           750.00 |
+|              4 | SCHEDULED | Snowball | Elena Reyes      | Dr. Hannah Cruz     |           500.00 |
+|              5 | SCHEDULED | Luna     | Paolo Villanueva | Dr. Clara Navarro   |           550.00 |
++----------------+-----------+----------+------------------+---------------------+------------------+
++------------+---------------------+-----------------+--------------------+
+| vaccine_id | vaccine_name        | doses_available | doses_administered |
++------------+---------------------+-----------------+--------------------+
+|          1 | Anti-Rabies 1-Year  |              25 |                  2 |
+|          2 | 5-in-1 DHPPiL (Dog) |              14 |                  1 |
+|          3 | 4-in-1 FVRCP (Cat)  |              10 |                  1 |
+|          4 | Bordetella Oral     |               8 |                  0 |
++------------+---------------------+-----------------+--------------------+
++------------+-----------------+------------------------------+
+| vaccine_id | vaccine_name    | live_view_doses_after_update |
++------------+-----------------+------------------------------+
+|          4 | Bordetella Oral |                           12 |
++------------+-----------------+------------------------------+
++------------+-----------------+---------------------------+
+| vaccine_id | vaccine_name    | view_doses_after_rollback |
++------------+-----------------+---------------------------+
+|          4 | Bordetella Oral |                         8 |
++------------+-----------------+---------------------------+
++--------------------+----------------------+
+| doses_before_sp_rb | records_before_sp_rb |
++--------------------+----------------------+
+|                 13 |                    5 |
++--------------------+----------------------+
++-------------------+---------------------+
+| doses_after_sp_rb | records_after_sp_rb |
++-------------------+---------------------+
+|                13 |                   4 |
++-------------------+---------------------+
++---------------------+-----------------------+
+| doses_after_full_rb | records_after_full_rb |
++---------------------+-----------------------+
+|                  14 |                     4 |
++---------------------+-----------------------+

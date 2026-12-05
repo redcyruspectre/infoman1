@@ -1,0 +1,58 @@
+﻿# Evidence 03: Final Least-Privilege Grants, Denials, Revoke/Restore, and Separate-Target Recovery Proof
+
+-- 1. Runtime identity SHOW GRANTS & denials (vet_w18_app@127.0.0.1)
++-----------------------+-----------------------+-----------------------+
+| client_id             | matched_acct          | db                    |
++-----------------------+-----------------------+-----------------------+
+| vet_w18_app@localhost | vet_w18_app@127.0.0.1 | vetclinic_final_audit |
++-----------------------+-----------------------+-----------------------+
++------------------------------------------------------------------------------------------------------+
+| Grants for vet_w18_app@127.0.0.1                                                                     |
++------------------------------------------------------------------------------------------------------+
+| GRANT USAGE ON *.* TO `vet_w18_app`@`127.0.0.1`                                                      |
+| GRANT SELECT, INSERT, UPDATE, DELETE ON `vetclinic_final_audit`.`owner` TO `vet_w18_app`@`127.0.0.1` |
+| GRANT SELECT, INSERT, UPDATE, DELETE ON `vetclinic_final_audit`.`pet` TO `vet_w18_app`@`127.0.0.1`   |
+| GRANT SELECT ON `vetclinic_final_audit`.`v_appointment_schedule` TO `vet_w18_app`@`127.0.0.1`        |
+| GRANT SELECT ON `vetclinic_final_audit`.`v_vaccine_inventory_usage` TO `vet_w18_app`@`127.0.0.1`     |
+| GRANT SELECT, INSERT ON `vetclinic_final_audit`.`vaccination_record` TO `vet_w18_app`@`127.0.0.1`    |
+| GRANT SELECT, UPDATE ON `vetclinic_final_audit`.`vaccine` TO `vet_w18_app`@`127.0.0.1`               |
+| GRANT SELECT ON `vetclinic_final_audit`.`veterinarian` TO `vet_w18_app`@`127.0.0.1`                  |
++------------------------------------------------------------------------------------------------------+
+CREATE TABLE denied: ERROR 1142 (42000) at line 1: CREATE command denied to user 'vet_w18_app'@'localhost' for table 'zz_w18_denied'
+DELETE vaccination_record denied: ERROR 1142 (42000) at line 1: DELETE command denied to user 'vet_w18_app'@'localhost' for table 'vaccination_record'
+
+-- 2. Report identity view read, base denials, and REVOKE -> denied -> RESTORE -> allowed
++--------------------------+--------------------------+
+| client_id                | matched_acct             |
++--------------------------+--------------------------+
+| vet_w18_report@localhost | vet_w18_report@127.0.0.1 |
++--------------------------+--------------------------+
++--------------------------------------------------------------------------------------------------+
+| Grants for vet_w18_report@127.0.0.1                                                              |
++--------------------------------------------------------------------------------------------------+
+| GRANT USAGE ON *.* TO `vet_w18_report`@`127.0.0.1`                                               |
+| GRANT SELECT ON `vetclinic_final_audit`.`v_appointment_schedule` TO `vet_w18_report`@`127.0.0.1` |
++--------------------------------------------------------------------------------------------------+
++-----------+
+| view_rows |
++-----------+
+|         5 |
++-----------+
+Report INSERT pet denied: ERROR 1142 (42000) at line 1: INSERT command denied to user 'vet_w18_report'@'localhost' for table 'pet'
+Report SELECT owner denied: ERROR 1142 (42000) at line 1: SELECT command denied to user 'vet_w18_report'@'localhost' for table 'owner'
+After admin REVOKE SELECT -> fresh report SELECT: ERROR 1142 (42000) at line 1: SELECT command denied to user 'vet_w18_report'@'localhost' for table 'v_appointment_schedule'
+After admin RESTORE SELECT -> fresh report SELECT:
++--------------------+
+| restored_view_rows |
++--------------------+
+|                  5 |
++--------------------+
+
+-- 3. mysqldump --single-transaction restore into vetclinic_final_restore & isolation proof
+Restore import stderr/output: (clean, 0 errors)
++-------------------------------------------+--------+------+------------------+--------------+--------------+
+| db_name                                   | owners | pets | bordetella_doses | rabies_doses | vacc_records |
++-------------------------------------------+--------+------+------------------+--------------+--------------+
+| vetclinic_final_audit (after app tx)      |      4 |    5 |                7 |           25 |            5 |
+| vetclinic_final_restore (restored backup) |      4 |    5 |                8 |           25 |            4 |
++-------------------------------------------+--------+------+------------------+--------------+--------------+

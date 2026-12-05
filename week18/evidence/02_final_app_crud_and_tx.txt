@@ -1,0 +1,53 @@
+﻿# Evidence 02: Final Frozen VetClinicApp CRUD, Validation, Delete Policy, and Atomic Transaction Proof
+# Runtime identity: vet_w18_app@127.0.0.1 | DB: vetclinic_final_audit | Port: 8089
+
+-- 1. Owners & Pets Create + Update
+POST /api/owners:
+{"owner_id":5,"first_name":"Ramon","last_name":"Vega","phone_number":"0917-555-0818","email":"ramon.vega@example.com"}
+HTTP 201
+POST /api/pets:
+{"pet_id":6,"owner_id":5,"owner_name":"Ramon Vega","pet_name":"Toby","species":"Dog","age":2}
+HTTP 201
+PUT /api/owners/5:
+{"owner_id":5,"first_name":"Ramon","last_name":"Vega-Santos","phone_number":"0917-555-0818","email":"ramon.vega@example.com"}
+HTTP 200
+PUT /api/pets/6:
+{"pet_id":6,"owner_id":5,"owner_name":"Ramon Vega-Santos","pet_name":"Toby","species":"Dog","age":3}
+HTTP 200
+
+-- 2. Negative & Delete-Policy Checks
+POST /api/owners (malformed email -> 400):
+{"status":400,"error":"Invalid email format: expected name@domain.tld."}
+HTTP 400
+GET /api/owners/abc (non-numeric ID -> 400):
+{"status":400,"error":"Invalid owner ID: must be a positive integer."}
+HTTP 400
+POST /api/owners (duplicate email -> 409):
+{"status":409,"error":"Duplicate unique value: phone_number or email already exists."}
+HTTP 409
+DELETE /api/owners/1 (ON DELETE RESTRICT -> 409):
+{"status":409,"error":"Cannot delete owner #1: owner is still referenced by existing pets."}
+HTTP 409
+DELETE /api/pets/6 (clean -> 200):
+{"deleted":true,"pet_id":6}
+HTTP 200
+DELETE /api/owners/5 (clean -> 200):
+{"deleted":true,"owner_id":5}
+HTTP 200
+
+-- 3. Atomic Vaccination Commit, Post-Write Rollback, Malformed Date, Empty Filter, and Live View Reflection
+POST /api/vaccinations/administer (valid -> 201, Bordetella 8 -> 7):
+{"committed":true,"pet_id":5,"vaccine_id":4,"vaccine_name":"Bordetella Oral","vet_id":3,"vaccination_date":"2026-12-05","doses_before":8,"doses_after":7}
+HTTP 201
+POST /api/vaccinations/administer (invalid FK pet=999 -> 400 rollback):
+{"status":400,"error":"Invalid pet_id or vet_id foreign key. Rolled back stock decrement."}
+HTTP 400
+POST /api/vaccinations/administer (bad date 2026-13-45 -> 400 pre-tx):
+{"status":400,"error":"Invalid vaccination_date: expected valid YYYY-MM-DD date."}
+HTTP 400
+GET /api/appointments?status=CANCELLED (valid empty -> 200 []):
+[]
+HTTP 200
+GET /api/vaccines (view now shows Bordetella doses_available=7, doses_administered=1; Anti-Rabies still 25):
+[{"vaccine_id":1,"vaccine_name":"Anti-Rabies 1-Year","unit_fee":"350.00","doses_available":25,"doses_administered":2},{"vaccine_id":2,"vaccine_name":"5-in-1 DHPPiL (Dog)","unit_fee":"650.00","doses_available":14,"doses_administered":1},{"vaccine_id":3,"vaccine_name":"4-in-1 FVRCP (Cat)","unit_fee":"600.00","doses_available":10,"doses_administered":1},{"vaccine_id":4,"vaccine_name":"Bordetella Oral","unit_fee":"450.00","doses_available":7,"doses_administered":1}]
+HTTP 200
